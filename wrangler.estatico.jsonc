@@ -5,8 +5,16 @@
   // Mesmo nome da versão completa: quando o login for ligado, ela substitui esta no mesmo endereço.
   "name": "hipercontabil",
   "compatibility_date": "2026-11-01",
+  // consulta da calculadora (/api/calculadora)
+  "main": "worker/calculadora.js",
+  "d1_databases": [
+    // troque o database_id pelo que aparecer ao criar o banco (veja LEIA-ME.md)
+    { "binding": "DB", "database_name": "hiper-calculadora", "database_id": "COLE-AQUI-O-ID-DO-BANCO" }
+  ],
   "assets": {
     "directory": "./estatico",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }

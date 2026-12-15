@@ -5,10 +5,12 @@ import * as conteudo from './conteudo.js';
 import * as equipe from './equipe.js';
 import * as fichas from './fichas.js';
 import * as paginas from './paginas.js';
+import { consultar } from './calculadora.js';
 import { sincronizar, estado } from './instagram.js';
 
 async function api(env, req, rota) {
   if (!['GET', 'POST', 'PUT', 'DELETE'].includes(req.method)) throw new Erro(405, 'Operação não permitida.');
+  if (rota === 'calculadora') return consultar(req, env);
   if (req.method !== 'GET') conferirOrigem(req);
   if (rota === 'conteudo' && req.method === 'GET') return conteudo.publico(env);
   if (rota.startsWith('capa/') && req.method === 'GET') return conteudo.capa(env, decodeURIComponent(rota.slice(5)));

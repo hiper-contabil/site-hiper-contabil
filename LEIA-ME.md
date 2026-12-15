@@ -33,10 +33,11 @@ npm test
 - `/formularios`: portal do empregador (ficha de admissão); `/formularios?previa=1` mostra o modelo
 - `/admin`: painel da equipe (Master e usuários restritos por área)
 - `/privacidade`: política de privacidade
+- `/calculadora-reforma-tributaria`: calculadora para clientes. Não aparece em nenhum menu nem no Google: só chega quem recebe o endereço
 
 ## Publicar só o site, sem login (versão estática)
 
-Publica o site com os vídeos e o blog já definidos, mas sem painel, sem ficha online e sem banco. Funciona no plano **gratuito** do Cloudflare. Os links de "Ficha de admissão" levam aos modelos para baixar.
+Publica o site com os vídeos e o blog já definidos, mas sem painel e sem ficha online. Só a calculadora usa um banco (veja "Calculadora da Reforma Tributária"). Funciona no plano **gratuito** do Cloudflare. Os links de "Ficha de admissão" levam aos modelos para baixar.
 
 Os vídeos e o blog vêm do banco **deste computador**. Para mudar algum, rode `npm run dev`, ajuste em http://localhost:8788/admin e gere a pasta de novo.
 
@@ -65,10 +66,59 @@ npx wrangler login
 ```
 
 ```bash
-npx wrangler deploy -c wrangler.estatico.jsonc
+npx wrangler pages deploy estatico --project-name hipercontabil --branch main
 ```
 
+O site está em um projeto **Pages**: não use `wrangler deploy` (sem `pages`), que cria outro projeto, do tipo Worker, com o mesmo nome.
+
 Para ligar o domínio, siga a seção "Domínio" mais abaixo. No Pages, o domínio entra em Custom domains, dentro do projeto.
+
+## Calculadora da Reforma Tributária
+
+Os dados das empresas ficam em um banco **D1**, fora dos arquivos do site. O navegador calcula um identificador a partir do CNPJ e do código do cliente e envia só ele; o servidor devolve só o registro daquela empresa, ainda cifrado. O CNPJ e o código não saem do navegador, e a lista não pode ser baixada.
+
+Limites de consultas erradas (em `worker/calculadora.js`): 10 a cada 15 minutos e 30 por dia por endereço de internet, e 500 por dia no site inteiro. Acertos não contam. Ao bater o limite do site inteiro, a calculadora para para todos até completar 24 horas do primeiro erro. Para liberar antes:
+
+```bash
+npx wrangler d1 execute hiper-calculadora --remote --command "DELETE FROM calc_tentativas"
+```
+
+**Nunca** coloque `reforma-clientes.json` ou `calculadora.sql` em `public/`, no GitHub ou no zip do site. Eles ficam em `.local/`.
+
+### Primeira publicação (uma vez)
+
+1. Preparar os dados, com o JSON em `.local/reforma-clientes.json`:
+
+```bash
+npm run calculadora
+```
+
+2. Entrar na conta e criar o banco. Se o comando perguntar se deve alterar o arquivo de configuração, responda que não:
+
+```bash
+npx wrangler login
+```
+
+```bash
+npx wrangler d1 create hiper-calculadora
+```
+
+3. Enviar os dados:
+
+```bash
+npx wrangler d1 execute hiper-calculadora --remote --file=.local/calculadora.sql
+```
+
+4. Ligar o banco ao site: Workers & Pages > projeto `hipercontabil` > Settings > Bindings > Add > D1 database. Variable name: `DB`. Database: `hiper-calculadora`.
+5. Em Settings > Runtime, deixar **Fail open**.
+6. Rodar `npm run estatico` e publicar a pasta como sempre. O banco só passa a valer na publicação feita **depois** do passo 4.
+7. Conferir: uma empresa de teste abre; `/_worker.js` e `/assets/dados/reforma-clientes.json` dão "página não encontrada".
+
+### Atualizar as empresas
+
+Troque o JSON em `.local/`, rode `npm run calculadora` e repita só o passo 3. Não precisa publicar o site de novo.
+
+Na versão completa, com login, use `hipercontabil` no lugar de `hiper-calculadora` no passo 3 e pule os passos 2, 4, 5 e 6.
 
 ## Publicar no Cloudflare (versão completa, com login)
 

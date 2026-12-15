@@ -1,21 +1,46 @@
 {
-  // Configuração do Cloudflare Workers (site + API + banco + agendamento)
-  "name": "hipercontabil",
-  "main": "worker/index.js",
-  "compatibility_date": "2026-11-01",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/blog", "/blog/*", "/sitemap.xml"]
-  },
-  "d1_databases": [
-    // troque o database_id pelo que aparecer ao criar o banco (veja LEIA-ME.md)
-    { "binding": "DB", "database_name": "hipercontabil", "database_id": "COLE-AQUI-O-ID-DO-BANCO", "migrations_dir": "migrations" }
-  ],
-  // sincroniza o Instagram a cada 30 minutos
-  "triggers": { "crons": ["*/30 * * * *"] },
-  "vars": { "IG_MODO": "instagram", "IG_VERSAO": "v26.0" },
-  "observability": { "enabled": true }
+	// Configuração do Cloudflare Workers (site + API + banco + agendamento)
+	"name": "hipercontabil",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-11-01",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"html_handling": "auto-trailing-slash",
+		"not_found_handling": "404-page",
+		"run_worker_first": [
+			"/api/*",
+			"/blog",
+			"/blog/*",
+			"/sitemap.xml"
+		]
+	},
+	"d1_databases": [
+		// troque o database_id pelo que aparecer ao criar o banco (veja LEIA-ME.md)
+		{
+			"binding": "DB",
+			"database_name": "hipercontabil",
+			"database_id": "COLE-AQUI-O-ID-DO-BANCO",
+			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "hiper_calculadora",
+			"database_name": "hiper-calculadora",
+			"database_id": "494380f2-c730-4fc5-a86e-a80877625339",
+			"remote": true
+		}
+	],
+	// sincroniza o Instagram a cada 30 minutos
+	"triggers": {
+		"crons": [
+			"*/30 * * * *"
+		]
+	},
+	"vars": {
+		"IG_MODO": "instagram",
+		"IG_VERSAO": "v26.0"
+	},
+	"observability": {
+		"enabled": true
+	}
 }

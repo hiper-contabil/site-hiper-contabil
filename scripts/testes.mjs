@@ -7,6 +7,8 @@ import worker from '../worker/index.js';
 import { abrirBanco, ASSETS, atender } from './local.mjs';
 import { cnpjComDv, validarCnpj, validarCpf, campos, visivel, fichaEmBranco, validarFicha } from '../public/assets/js/ficha-esquema.mjs';
 import { formatar } from '../worker/paginas.js';
+import estatica, { LIMITES, origem } from '../worker/calculadora.js';
+import { montarSql } from './calculadora.mjs';
 
 const senha = randomBytes(8).toString('hex'), outra = randomBytes(8).toString('hex');
 const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 0xff, 0xd9]);
@@ -306,6 +308,13 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     assert.equal((await pegar('/formularios')).h.get('location'), '/modelos');
     assert.equal((await pegar('/admin')).h.get('location'), '/');
     assert.ok(!(await pegar('/sitemap.xml')).t.includes('/formularios'));
+    // calculadora: só a função vai para a pasta publicada, nunca os dados
+    assert.equal((await pegar('/calculadora-reforma-tributaria')).s, 200);
+    assert.equal((await pegar('/calculadora-reforma-tributaria')).h.get('x-robots-tag'), 'noindex');
+    assert.ok(!(await pegar('/sitemap.xml')).t.includes('calculadora'));
+    assert.deepEqual(JSON.parse(readFileSync(join(saida, '_routes.json'), 'utf8')).include, ['/api/*']);
+    assert.ok(!/^\s*import /m.test(readFileSync(join(saida, '_worker.js'), 'utf8')), '_worker.js precisa funcionar sozinho');
+    assert.ok(!readdirSync(saida, { recursive: true }).some(f => /reforma-clientes|\.sql$/.test(f)));
     const falhas = [];
     for (const f of readdirSync(saida, { recursive: true }).map(x => x.split('\\').join('/')).filter(x => x.endsWith('.html'))) {
       const t = readFileSync(join(saida, f), 'utf8');
@@ -332,4 +341,86 @@ test('npm run capas: repete a sincronização até baixar todas as capas', async
   const e = await baixarCapas(env);
   assert.match(e.erro, /expirou/); assert.equal(e.capas, 30);
   assert.equal((await baixarCapas({ ...env, IG_TOKEN: '' })).configurado, false);
+});
+
+// ---- Calculadora da Reforma Tributária: empresas fictícias, cifradas como no JSON real
+const b64 = b => Buffer.from(b).toString('base64');
+async function derivar(cnpj, codigo, sal, iteracoes) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(cnpj + '|' + codigo), 'PBKDF2', false, ['deriveBits']);
+  const bits = Buffer.from(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: sal, iterations: iteracoes, hash: 'SHA-256' }, base, 384));
+  return { id: bits.subarray(0, 16).toString('hex'), chave: await crypto.subtle.importKey('raw', bits.subarray(16, 48), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+}
+async function pacoteFicticio(empresas) {
+  const sal = randomBytes(16), iteracoes = 100000, itens = {};
+  for (const [cnpj, codigo, dados] of empresas) {
+    const { id, chave } = await derivar(cnpj, codigo, sal, iteracoes), iv = randomBytes(12);
+    itens[id] = { i: b64(iv), c: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, chave, new TextEncoder().encode(JSON.stringify(dados)))) };
+  }
+  return { versao: 2, gerado_em: '01/01/2026', cbs: 10.5, grupos: { PADRAO: { nome: "Padrão d'água", reducao: 0 } }, sal: b64(sal), iteracoes, itens };
+}
+const A1 = { r: "Alfa D'Ávila Ltda", t: 'LP', g: 'PADRAO', m: 'Teste', iss: 2, pc: 3.65 }, B1 = { r: 'Beta Ltda', t: 'SN', g: 'PADRAO', m: 'Teste', iss: 0, pc: 0 };
+async function comCalculadora() {
+  const p = await pacoteFicticio([[CNPJ1, '123', A1], [CNPJ2, '7', B1]]);
+  const env = { DB: abrirBanco(':memory:'), ASSETS };
+  env.DB.importar(montarSql(p).sql);
+  const pedir = (id, ip = '203.0.113.1', h = {}) => estatica.fetch(new Request('https://site.test/api/calculadora', { method: 'POST', body: JSON.stringify({ id }), headers: { Origin: 'https://site.test', 'Content-Type': 'application/json', 'cf-connecting-ip': ip, ...h } }), env);
+  return { p, env, pedir };
+}
+const errado = () => randomBytes(16).toString('hex');
+
+test('calculadora: devolve só a empresa do CNPJ e código informados', async () => {
+  const { p, env, pedir } = await comCalculadora();
+  const cfg = await (await estatica.fetch(new Request('https://site.test/api/calculadora'), env)).json();
+  assert.equal(cfg.cbs, 10.5); assert.equal(cfg.grupos.PADRAO.nome, "Padrão d'água"); assert.equal(cfg.itens, undefined);
+  const { id, chave } = await derivar(CNPJ1, '123', Buffer.from(cfg.sal, 'base64'), cfg.iteracoes);
+  const r = await pedir(id), caixa = await r.json();
+  assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store'); assert.deepEqual(Object.keys(caixa), ['i', 'c']);
+  const abrir = k => crypto.subtle.decrypt({ name: 'AES-GCM', iv: Buffer.from(caixa.i, 'base64') }, k, Buffer.from(caixa.c, 'base64'));
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(await abrir(chave))), A1);
+  await assert.rejects(abrir((await derivar(CNPJ2, '7', Buffer.from(cfg.sal, 'base64'), cfg.iteracoes)).chave));
+  assert.equal((await pedir((await derivar(CNPJ1, '7', Buffer.from(cfg.sal, 'base64'), cfg.iteracoes)).id)).status, 404);
+  for (const ruim of ['', '%', "' OR 1=1 --", null, ['x'], Object.keys(p.itens)[0].toUpperCase() + '0']) assert.equal((await pedir(ruim)).status, 400);
+  assert.equal((await pedir(id, '203.0.113.1', { Origin: 'https://outro.test' })).status, 403);
+  assert.equal((await estatica.fetch(new Request('https://site.test/api/painel'), env)).status, 404);
+  assert.equal((await estatica.fetch(new Request('https://site.test/contato'), env)).status, 200);
+});
+
+test('calculadora: acertos não contam e erros bloqueiam o endereço', async () => {
+  const { p, env, pedir } = await comCalculadora(), certo = Object.keys(p.itens)[0], max = LIMITES.curto[0];
+  for (let k = 0; k < max + 5; k++) assert.equal((await pedir(certo)).status, 200);
+  const simultaneos = await Promise.all(Array.from({ length: max + 20 }, () => pedir(errado())));
+  assert.equal(simultaneos.filter(r => r.status === 404).length, max);
+  const b = await pedir(certo); assert.equal(b.status, 429); assert.match((await b.json()).erro, /15 minutos/);
+  assert.equal((await pedir(certo, '203.0.113.2')).status, 200);
+  // passados os 15 minutos libera, até o limite do dia
+  let erros = max;
+  for (let volta = 0; volta < 5; volta++) {
+    await env.DB.prepare("UPDATE calc_tentativas SET ate=1 WHERE chave LIKE 'curto:%'").run();
+    for (let k = 0; k < max; k++) if ((await pedir(errado())).status === 404) erros++;
+  }
+  assert.equal(erros, LIMITES.dia[0]);
+});
+
+test('calculadora: limite do site segura quem troca de endereço', async () => {
+  const { env, pedir } = await comCalculadora();
+  await env.DB.prepare("INSERT INTO calc_tentativas VALUES('site',?,?)").bind(LIMITES.site[0] - 2, Date.now() + 1e6).run();
+  const r = []; const real = console.error; console.error = () => {};
+  try { for (let k = 0; k < 5; k++) r.push((await pedir(errado(), '198.51.100.' + k)).status); } finally { console.error = real; }
+  assert.deepEqual(r, [404, 404, 429, 429, 429]);
+  const o = x => origem(new Request('https://x.test', { headers: { 'cf-connecting-ip': x } }));
+  assert.equal(o('2001:db8:1:2:aaaa::1'), o('2001:0DB8:1:2::ffff')); assert.notEqual(o('2001:db8:1:2::1'), o('2001:db8:1:3::1'));
+  assert.equal(o('2001:db8::1'), '2001:db8:0:0'); assert.equal(o('203.0.113.9'), '203.0.113.9');
+});
+
+test('calculadora: importar de novo substitui a lista e recusa arquivo errado', async () => {
+  const { env } = await comCalculadora();
+  const novo = await pacoteFicticio([[CNPJ1, '999', A1]]);
+  env.DB.importar(montarSql(novo).sql);
+  assert.deepEqual((await env.DB.prepare('SELECT id FROM calc_itens').all()).results.map(x => x.id), Object.keys(novo.itens));
+  assert.throws(() => montarSql({ ...novo, itens: {} })); assert.throws(() => montarSql({ ...novo, versao: 1 }));
+  assert.throws(() => montarSql({ ...novo, itens: { "x'); DROP TABLE posts;--": { i: 'AA', c: 'AA' } } }));
+});
+
+test('calculadora: ninguém chega nela por link do site', () => {
+  for (const f of readdirSync('public', { recursive: true }).filter(x => x.endsWith('.html') && !x.startsWith('calculadora'))) assert.ok(!readFileSync('public/' + f, 'utf8').includes('calculadora-reforma'), f);
 });

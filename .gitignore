@@ -8,6 +8,9 @@ node_modules/
 .env
 .env.*
 
+# Dados da calculadora: só em .local/, nunca no repositório
+reforma-clientes*.json
+
 # Site original guardado só neste computador
 _backup/
 

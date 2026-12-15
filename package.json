@@ -11,6 +11,7 @@
     "test": "node --disable-warning=ExperimentalWarning --test scripts/testes.mjs",
     "estatico": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs",
     "estatico:ver": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs --ver",
+    "calculadora": "node --disable-warning=ExperimentalWarning scripts/calculadora.mjs",
     "capas": "node --disable-warning=ExperimentalWarning scripts/capas.mjs"
   }
 }

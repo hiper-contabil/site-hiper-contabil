@@ -1,0 +1,60 @@
+/* Calculadora Reforma Tributária — complementa assets/css/site.css */
+.rt-sec { padding-top: clamp(28px, 4vw, 48px); }
+.rt-titulo { margin-top: 12px; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.1; }
+.rt-sec .trilha { margin-bottom: 14px; }
+.rt .acoes { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.rt-aviso { background: #fff8e6; border: 1px solid #efd99a; border-radius: 12px; padding: 16px; display: grid; gap: 8px; }
+.rt-aviso strong { font-family: var(--f-display); color: var(--grafite); font-size: 1.05rem; }
+.rt-aviso p { color: var(--texto-2); font-size: .95rem; margin: 0; }
+.rt-aviso .btn { justify-self: start; }
+.rt-empresa { background: var(--menta); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+.rt-empresa > strong { font-family: var(--f-display); color: var(--grafite); font-size: 1.1rem; }
+.rt-empresa dl { margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.rt-empresa dt { font-size: .8rem; color: var(--texto-2); }
+.rt-empresa dd { margin: 0; font-weight: 600; color: var(--grafite); }
+.rt-caminhos { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+.rt-caminhos legend { font: 600 .95rem var(--f-display); color: var(--grafite); margin-bottom: 8px; }
+.sim-passo label.rt-caminho { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; cursor: pointer; background: var(--papel); }
+.rt-caminho input { margin-top: 4px; flex: none; accent-color: var(--verde); }
+.rt-caminho span { display: grid; gap: 2px; }
+.rt-caminho strong { color: var(--grafite); }
+.sim-passo label.rt-caminho:has(input:checked) { border-color: var(--verde); background: var(--branco); box-shadow: 0 0 0 1px var(--verde); }
+.rt-periodo { background: var(--menta); border-left: 4px solid var(--verde); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.rt-periodo strong { font-family: var(--f-display); color: var(--grafite); font-size: 1.15rem; }
+.rt-periodo small { font-size: .88rem; color: var(--texto-2); }
+.rt-ano { background: #fff8e6; border-radius: 10px; padding: 10px 14px; font-weight: 600; color: var(--grafite); margin: 0; }
+.rt-etiquetas { display: grid; gap: 12px; }
+.rt-etiqueta { border: 2px dashed var(--linha); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; background: var(--papel); }
+.rt-etiqueta.rt-destaque { border: 2px solid var(--verde); background: var(--branco); box-shadow: var(--sombra); }
+.rt-etiqueta dl { margin: 0; display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
+.rt-etiqueta dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.rt-etiqueta dt { color: var(--grafite); display: grid; gap: 2px; }
+.rt-etiqueta dt small { color: var(--texto-2); font-size: .8rem; }
+.rt-etiqueta dd { margin: 0; font-weight: 600; color: var(--grafite); white-space: nowrap; }
+.rt-etiqueta .rt-etq-total { border-top: 2px solid var(--grafite); padding-top: 8px; }
+.rt-etiqueta .rt-etq-total dt, .rt-etiqueta .rt-etq-total dd { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; }
+.rt-etiqueta.rt-destaque .rt-etq-total dd { color: var(--verde); }
+.rt-etq-nota { margin: 0; font-size: .85rem; color: var(--texto-2); }
+.rt-copiar { justify-self: start; background: none; border: 0; padding: 0; cursor: pointer; color: var(--verde); font-size: .9rem; }
+.rt-detalhe summary { cursor: pointer; font: 600 .95rem var(--f-display); color: var(--verde); margin-bottom: 8px; }
+.rt-contato { margin-top: 22px; background: var(--branco); border: 1px solid var(--linha); border-left: 4px solid var(--ouro); border-radius: 12px; padding: 16px 18px; display: grid; gap: 10px; }
+.rt-contato strong { font-family: var(--f-display); color: var(--grafite); font-size: 1.1rem; }
+.rt-contato p { margin: 0; color: var(--texto-2); font-size: .95rem; }
+.rt-contato .btn { justify-self: start; }
+.rt-contato small { color: var(--texto-2); font-size: .85rem; }
+.rt-comparar { border-top: 1px solid var(--linha); padding-top: 14px; display: grid; gap: 8px; }
+.rt-comparar p { margin: 0; color: var(--grafite); }
+.rt-comparar .rt-etiqueta { background: var(--papel); }
+.rt-tabela-wrap { overflow-x: auto; }
+.rt-tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .95rem; }
+.rt-tabela th, .rt-tabela td { padding: 9px 10px; border-bottom: 1px solid var(--linha); text-align: right; white-space: nowrap; }
+.rt-tabela th[scope="row"] { text-align: left; font-weight: 400; color: var(--texto-2); white-space: normal; }
+.rt-tabela th[scope="row"] span { font-size: .85em; }
+.rt-tabela thead th { font: 700 .85rem var(--f-display); color: var(--grafite); border-bottom: 2px solid var(--grafite); }
+.rt-tabela .rt-total th, .rt-tabela .rt-total td { font-weight: 700; color: var(--grafite); }
+.rt-tabela .rt-liquido th, .rt-tabela .rt-liquido td { font-weight: 700; color: var(--verde); border-bottom: 0; background: var(--menta); }
+@media (max-width: 560px) {
+  .rt-empresa dl { grid-template-columns: 1fr; }
+  .rt-tabela { font-size: .86rem; }
+  .rt-tabela th, .rt-tabela td { padding: 8px 6px; }
+}

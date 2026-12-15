@@ -6,6 +6,7 @@ import { cpSync, rmSync, mkdirSync, writeFileSync, readFileSync, readdirSync, ex
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker from '../worker/index.js';
+import calculadora from '../worker/calculadora.js';
 import { abrirBanco, ASSETS, criarAssets, servir } from './local.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -14,6 +15,9 @@ const PUB = path.join(RAIZ, 'public');
 // páginas e scripts que só existem com login
 const FORA = ['admin.html', 'formularios.html', 'assets/css/app.css', 'assets/js/painel.mjs', 'assets/js/portal.mjs', 'assets/js/ficha.mjs', 'assets/js/ficha-esquema.mjs', 'assets/js/comum.mjs'];
 const DADOS = '/assets/dados/conteudo.json';
+
+// a calculadora precisa de servidor: só /api/* passa por ele, o resto continua sendo arquivo
+const ROTAS = { version: 1, include: ['/api/*'], exclude: [] };
 
 // troca exatamente o que se espera encontrar; se o HTML mudar, avisa em vez de gerar errado
 function trocar(texto, de, para, arquivo, minimo = 1) {
@@ -84,6 +88,13 @@ export async function gerar({ saida = path.join(RAIZ, 'estatico'), banco = path.
     const rd = path.join(saida, '_redirects');
     writeFileSync(rd, trocar(readFileSync(rd, 'utf8'), '/admissao /formularios 302', '/admissao /modelos 302\n/formularios /modelos 302\n/admin / 302', '_redirects'));
 
+    // calculadora: a consulta vira a função do Pages; os dados ficam no banco, nunca nesta pasta
+    const vazou = readdirSync(saida, { recursive: true }).find(f => /reforma-clientes|calculadora\.sql/i.test(f));
+    if (vazou) throw new Error(`${vazou}: dados de clientes não podem ir para a pasta publicada. Guarde em .local/`);
+    cpSync(path.join(RAIZ, 'worker', 'calculadora.js'), path.join(saida, '_worker.js'));
+    writeFileSync(path.join(saida, '_routes.json'), JSON.stringify(ROTAS));
+    writeFileSync(path.join(saida, '.assetsignore'), '_worker.js\n_routes.json\n'); // só para wrangler.estatico.jsonc
+
     return { videos: dados.videos.length, capas, destaques: dados.videos.filter(v => v.destaque).length, posts: posts.length, saida };
   } finally { DB.fechar(); }
 }
@@ -95,6 +106,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (novo) console.log('Banco local criado agora com o conteúdo inicial.');
   if (process.argv.includes('--ver')) {
     const porta = Number(process.env.PORT) || 8789;
-    servir(req => criarAssets(r.saida).fetch(req), porta, () => console.log(`Versão estática: http://localhost:${porta}`));
+    const env = { DB: abrirBanco(path.join(RAIZ, '.local', 'banco.sqlite')), ASSETS: criarAssets(r.saida) };
+    servir(req => calculadora.fetch(req, env), porta, () => console.log(`Versão estática: http://localhost:${porta}`));
   }
 }

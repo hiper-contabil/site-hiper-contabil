@@ -38,6 +38,7 @@ export function abrirBanco(arquivo) {
   return {
     prepare: s => new Comando(s),
     async batch(cs) { db.exec('BEGIN'); try { const r = cs.map(c => c.executar()); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } },
+    importar(sql) { db.exec('BEGIN'); try { db.exec(sql); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } },
     fechar: () => db.close(),
   };
 }
@@ -66,7 +67,7 @@ return {
       if (m) return new Response(null, { status: +cod, headers: { Location: para.replace(':splat', m[1] || '') } });
     }
     const ir = l => new Response(null, { status: 307, headers: { Location: l + u.search } });
-    if (p === '/_headers' || p === '/_redirects') return this.erro(p);
+    if (['/_headers', '/_redirects', '/_worker.js', '/_routes.json', '/.assetsignore'].includes(p)) return this.erro(p);
     if (p.endsWith('/index.html')) return ir(p.slice(0, -10));
     if (p.endsWith('.html') && arquivo(p)) return ir(p.slice(0, -5));
     if (p !== '/' && p.endsWith('/') && arquivo(p.slice(0, -1) + '.html')) return ir(p.slice(0, -1));
