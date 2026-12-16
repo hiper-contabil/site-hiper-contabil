@@ -22,12 +22,6 @@
 			"database_name": "hipercontabil",
 			"database_id": "COLE-AQUI-O-ID-DO-BANCO",
 			"migrations_dir": "migrations"
-		},
-		{
-			"binding": "hiper_calculadora",
-			"database_name": "hiper-calculadora",
-			"database_id": "494380f2-c730-4fc5-a86e-a80877625339",
-			"remote": true
 		}
 	],
 	// sincroniza o Instagram a cada 30 minutos

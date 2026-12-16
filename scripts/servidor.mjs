@@ -13,6 +13,8 @@ mkdirSync(pasta, { recursive: true });
 const vars = path.join(pasta, 'segredos.json');
 if (!existsSync(vars)) writeFileSync(vars, JSON.stringify({ SEGREDO: randomBytes(32).toString('hex'), CODIGO_INSTALACAO: randomBytes(8).toString('hex') }, null, 2));
 const env = { ...JSON.parse(readFileSync(vars, 'utf8')), DB: abrirBanco(path.join(pasta, 'banco.sqlite')), ASSETS };
+const clientes = path.join(pasta, 'reforma-clientes.json'); // dados da calculadora, lidos a cada consulta
+env.CALCULADORA = () => (existsSync(clientes) ? readFileSync(clientes, 'utf8') : null);
 const porta = Number(process.env.PORT) || 8788;
 
 servir(atender(worker, env), porta, () => {

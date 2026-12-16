@@ -38,7 +38,6 @@ export function abrirBanco(arquivo) {
   return {
     prepare: s => new Comando(s),
     async batch(cs) { db.exec('BEGIN'); try { const r = cs.map(c => c.executar()); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } },
-    importar(sql) { db.exec('BEGIN'); try { db.exec(sql); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } },
     fechar: () => db.close(),
   };
 }

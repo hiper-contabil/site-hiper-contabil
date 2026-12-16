@@ -37,7 +37,7 @@ npm test
 
 ## Publicar só o site, sem login (versão estática)
 
-Publica o site com os vídeos e o blog já definidos, mas sem painel e sem ficha online. Só a calculadora usa um banco (veja "Calculadora da Reforma Tributária"). Funciona no plano **gratuito** do Cloudflare. Os links de "Ficha de admissão" levam aos modelos para baixar.
+Publica o site com os vídeos e o blog já definidos, mas sem painel e sem ficha online. Nenhum banco de dados é usado no Cloudflare. A calculadora lê um arquivo JSON que vai junto (veja "Calculadora da Reforma Tributária"). Funciona no plano **gratuito** do Cloudflare. Os links de "Ficha de admissão" levam aos modelos para baixar.
 
 Os vídeos e o blog vêm do banco **deste computador**. Para mudar algum, rode `npm run dev`, ajuste em http://localhost:8788/admin e gere a pasta de novo.
 
@@ -57,7 +57,7 @@ npm run estatico:ver
 
 2. Publicar. Escolha **um** destes caminhos.
 
-**Pelo navegador:** no painel do Cloudflare, vá em Workers & Pages > Create > Pages > Upload assets (enviar arquivos). Dê um nome ao projeto e envie **só** a pasta `estatico/` ou o arquivo `site-hiper-estatico.zip`. Não envie a pasta do projeto inteira.
+**Pelo navegador:** no painel do Cloudflare, vá em Workers & Pages > Create > Pages > Upload assets (enviar arquivos). Dê um nome ao projeto e envie **só** a pasta `estatico/` ou o arquivo `site-hiper-estatico.zip`, criado com `npm run estatico:zip`. Não envie a pasta do projeto inteira.
 
 **Pelo terminal:**
 
@@ -69,56 +69,42 @@ npx wrangler login
 npx wrangler pages deploy estatico --project-name hipercontabil --branch main
 ```
 
+Ou gere e publique de uma vez:
+
+```bash
+npm run publicar
+```
+
 O site está em um projeto **Pages**: não use `wrangler deploy` (sem `pages`), que cria outro projeto, do tipo Worker, com o mesmo nome.
 
 Para ligar o domínio, siga a seção "Domínio" mais abaixo. No Pages, o domínio entra em Custom domains, dentro do projeto.
 
 ## Calculadora da Reforma Tributária
 
-Os dados das empresas ficam em um banco **D1**, fora dos arquivos do site. O navegador calcula um identificador a partir do CNPJ e do código do cliente e envia só ele; o servidor devolve só o registro daquela empresa, ainda cifrado. O CNPJ e o código não saem do navegador, e a lista não pode ser baixada.
+Os dados ficam em um arquivo JSON, sem banco de dados. O original fica em `.local/reforma-clientes.json`, e `npm run estatico` o copia para `estatico/dados-calculadora-<código>/reforma-clientes.json`. O código do nome da pasta é aleatório e muda a cada geração: é ele que impede alguém de baixar a lista inteira.
 
-Limites de consultas erradas (em `worker/calculadora.js`): 10 a cada 15 minutos e 30 por dia por endereço de internet, e 500 por dia no site inteiro. Acertos não contam. Ao bater o limite do site inteiro, a calculadora para para todos até completar 24 horas do primeiro erro. Para liberar antes:
+O navegador calcula um identificador a partir do CNPJ e do código do cliente e envia só ele. A função `/api/calculadora` (`_worker.js`) lê o JSON e devolve só o registro daquela empresa, ainda cifrado.
 
-```bash
-npx wrangler d1 execute hiper-calculadora --remote --command "DELETE FROM calc_tentativas"
-```
+**Limites de consultas erradas** (em `worker/calculadora.js`): 10 a cada 15 minutos e 30 por dia por endereço de internet, e 500 por dia no total. A contagem fica na memória de cada servidor do Cloudflare, então é aproximada.
 
-**Nunca** coloque `reforma-clientes.json` ou `calculadora.sql` em `public/`, no GitHub ou no zip do site. Eles ficam em `.local/`.
+**Nunca** coloque o JSON em `public/` ou no GitHub, nem divulgue o nome da pasta `dados-calculadora-...`.
 
-### Primeira publicação (uma vez)
+### O que dá para mudar à mão no JSON
 
-1. Preparar os dados, com o JSON em `.local/reforma-clientes.json`:
+- `cbs`: a alíquota. Número com ponto e sem aspas, como `10.5`.
+- `grupos`: o nome e a `reducao` de cada ramo, de 0 a 100, sem aspas.
+- `gerado_em`: a data, para conferir depois se a versão nova está no ar.
+- `itens`, `sal` e `iteracoes`: **não mexer**. As empresas são cifradas. Para incluir, tirar ou corrigir uma empresa é preciso gerar o JSON de novo no programa que o cria e trocar o arquivo inteiro.
 
-```bash
-npm run calculadora
-```
+### Trocar os dados sem terminal (só com o navegador)
 
-2. Entrar na conta e criar o banco. Se o comando perguntar se deve alterar o arquivo de configuração, responda que não:
+1. Na pasta do site (`estatico/`, ou o zip extraído), abrir a pasta `dados-calculadora-...` e editar ou substituir `reforma-clientes.json`, **sem mudar o nome da pasta nem do arquivo**.
+2. No Cloudflare: Workers & Pages > `hipercontabil` > Create a new deployment > Production, arrastar a pasta do site **inteira** e publicar.
+3. Abrir https://www.hipercontabil.com.br/api/calculadora. Aparece a data de `gerado_em` ou uma mensagem dizendo o que está errado no arquivo.
 
-```bash
-npx wrangler login
-```
+Cada publicação substitui o site inteiro. Por isso, quem publica precisa partir da versão mais nova: o JSON editado deve voltar para `.local/reforma-clientes.json`, e a pasta do site deve ser entregue de novo depois de cada mudança no código.
 
-```bash
-npx wrangler d1 create hiper-calculadora
-```
-
-3. Enviar os dados:
-
-```bash
-npx wrangler d1 execute hiper-calculadora --remote --file=.local/calculadora.sql
-```
-
-4. Ligar o banco ao site: Workers & Pages > projeto `hipercontabil` > Settings > Bindings > Add > D1 database. Variable name: `DB`. Database: `hiper-calculadora`.
-5. Em Settings > Runtime, deixar **Fail open**.
-6. Rodar `npm run estatico` e publicar a pasta como sempre. O banco só passa a valer na publicação feita **depois** do passo 4.
-7. Conferir: uma empresa de teste abre; `/_worker.js` e `/assets/dados/reforma-clientes.json` dão "página não encontrada".
-
-### Atualizar as empresas
-
-Troque o JSON em `.local/`, rode `npm run calculadora` e repita só o passo 3. Não precisa publicar o site de novo.
-
-Na versão completa, com login, use `hipercontabil` no lugar de `hiper-calculadora` no passo 3 e pule os passos 2, 4, 5 e 6.
+Na versão completa, com login, a calculadora só funciona no computador (`npm run dev`): ainda falta definir como o JSON iria para lá.
 
 ## Publicar no Cloudflare (versão completa, com login)
 

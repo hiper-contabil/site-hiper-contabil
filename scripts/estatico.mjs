@@ -1,12 +1,16 @@
 // npm run estatico — gera a pasta estatico/: o site sem login, só com arquivos.
 // Vídeos e blog saem do banco local (.local/banco.sqlite): edite-os no painel
 // local (npm run dev > /admin) e rode este comando de novo antes de publicar.
+// Os dados da calculadora vêm de .local/reforma-clientes.json.
+// npm run estatico:zip — gera e cria site-hiper-estatico.zip
 // npm run estatico:ver — gera e abre a versão estática em http://localhost:8789
 import { cpSync, rmSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker from '../worker/index.js';
-import calculadora from '../worker/calculadora.js';
+import calculadora, { defeito } from '../worker/calculadora.js';
 import { abrirBanco, ASSETS, criarAssets, servir } from './local.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +42,11 @@ function semLogin(html, arquivo) {
 
 const htmls = pasta => readdirSync(pasta, { recursive: true }).map(f => f.replace(/\\/g, '/')).filter(f => f.endsWith('.html'));
 
-export async function gerar({ saida = path.join(RAIZ, 'estatico'), banco = path.join(RAIZ, '.local', 'banco.sqlite') } = {}) {
+export async function gerar({ saida = path.join(RAIZ, 'estatico'), banco = path.join(RAIZ, '.local', 'banco.sqlite'), clientes = path.join(RAIZ, '.local', 'reforma-clientes.json') } = {}) {
+  // confere antes de apagar a pasta anterior
+  if (!existsSync(clientes)) throw new Error(`Faltam os dados da calculadora: ${clientes}`);
+  let pacote; try { pacote = JSON.parse(readFileSync(clientes, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { throw new Error(`${clientes}: ${e.message}`); }
+  if (defeito(pacote)) throw new Error(`${clientes}: ${defeito(pacote)}`);
   if (banco !== ':memory:') mkdirSync(path.dirname(banco), { recursive: true });
   const DB = abrirBanco(banco);
   try {
@@ -88,25 +96,41 @@ export async function gerar({ saida = path.join(RAIZ, 'estatico'), banco = path.
     const rd = path.join(saida, '_redirects');
     writeFileSync(rd, trocar(readFileSync(rd, 'utf8'), '/admissao /formularios 302', '/admissao /modelos 302\n/formularios /modelos 302\n/admin / 302', '_redirects'));
 
-    // calculadora: a consulta vira a função do Pages; os dados ficam no banco, nunca nesta pasta
-    const vazou = readdirSync(saida, { recursive: true }).find(f => /reforma-clientes|calculadora\.sql/i.test(f));
-    if (vazou) throw new Error(`${vazou}: dados de clientes não podem ir para a pasta publicada. Guarde em .local/`);
-    cpSync(path.join(RAIZ, 'worker', 'calculadora.js'), path.join(saida, '_worker.js'));
+    // calculadora: a consulta vira a função do Pages, e o JSON vai em uma pasta de nome secreto
+    const pastaDados = 'dados-calculadora-' + randomBytes(16).toString('hex');
+    mkdirSync(path.join(saida, pastaDados));
+    cpSync(clientes, path.join(saida, pastaDados, 'reforma-clientes.json'));
+    writeFileSync(path.join(saida, '_worker.js'), trocar(readFileSync(path.join(RAIZ, 'worker', 'calculadora.js'), 'utf8'), "'/dados-calculadora/reforma-clientes.json'", `'/${pastaDados}/reforma-clientes.json'`, 'calculadora.js'));
     writeFileSync(path.join(saida, '_routes.json'), JSON.stringify(ROTAS));
     writeFileSync(path.join(saida, '.assetsignore'), '_worker.js\n_routes.json\n'); // só para wrangler.estatico.jsonc
 
-    return { videos: dados.videos.length, capas, destaques: dados.videos.filter(v => v.destaque).length, posts: posts.length, saida };
+    return { empresas: Object.keys(pacote.itens).length, gerado: pacote.gerado_em, pastaDados, videos: dados.videos.length, capas, destaques: dados.videos.filter(v => v.destaque).length, posts: posts.length, saida };
   } finally { DB.fechar(); }
+}
+
+// O tar do Windows grava os caminhos com "/"; o Compress-Archive usa "\\" e pode quebrar as pastas no Cloudflare.
+export function zipar(pasta, zip) {
+  // o tar do Git Bash não cria zip: usa sempre o do próprio Windows
+  const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
+  const r = spawnSync(tar, ['-a', '-c', '-f', zip, '-C', pasta, ...readdirSync(pasta)], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error('Não consegui criar o zip: ' + (r.stderr || r.error?.message || ''));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const novo = !existsSync(path.join(RAIZ, '.local', 'banco.sqlite'));
   const r = await gerar();
   console.log(`Pasta estatico/ gerada: ${r.videos} vídeos (${r.destaques} em destaque, ${r.capas} com capa) e ${r.posts} publicação(ões) no blog.`);
+  console.log(`Calculadora: ${r.empresas} empresas (dados de ${r.gerado}), em estatico/${r.pastaDados}/reforma-clientes.json`);
   if (novo) console.log('Banco local criado agora com o conteúdo inicial.');
+  if (process.argv.includes('--zip')) {
+    const zip = path.join(RAIZ, 'site-hiper-estatico.zip');
+    rmSync(zip, { force: true });
+    zipar(r.saida, zip);
+    console.log(`Pacote criado: ${zip}`);
+  }
   if (process.argv.includes('--ver')) {
     const porta = Number(process.env.PORT) || 8789;
-    const env = { DB: abrirBanco(path.join(RAIZ, '.local', 'banco.sqlite')), ASSETS: criarAssets(r.saida) };
+    const env = { ASSETS: criarAssets(r.saida) };
     servir(req => calculadora.fetch(req, env), porta, () => console.log(`Versão estática: http://localhost:${porta}`));
   }
 }

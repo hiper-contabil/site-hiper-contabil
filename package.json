@@ -11,7 +11,8 @@
     "test": "node --disable-warning=ExperimentalWarning --test scripts/testes.mjs",
     "estatico": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs",
     "estatico:ver": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs --ver",
-    "calculadora": "node --disable-warning=ExperimentalWarning scripts/calculadora.mjs",
+    "estatico:zip": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs --zip",
+    "publicar": "npm run estatico && npx wrangler pages deploy estatico --project-name hipercontabil --branch main",
     "capas": "node --disable-warning=ExperimentalWarning scripts/capas.mjs"
   }
 }

@@ -2,13 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import worker from '../worker/index.js';
 import { abrirBanco, ASSETS, atender } from './local.mjs';
 import { cnpjComDv, validarCnpj, validarCpf, campos, visivel, fichaEmBranco, validarFicha } from '../public/assets/js/ficha-esquema.mjs';
 import { formatar } from '../worker/paginas.js';
-import estatica, { LIMITES, origem } from '../worker/calculadora.js';
-import { montarSql } from './calculadora.mjs';
+import estatica, { LIMITES, origem, contas, defeito } from '../worker/calculadora.js';
 
 const senha = randomBytes(8).toString('hex'), outra = randomBytes(8).toString('hex');
 const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 0xff, 0xd9]);
@@ -291,7 +290,11 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     const banco = join(dirname(saida), 'banco.sqlite'), db = abrirBanco(banco);
     await db.prepare('INSERT INTO capas VALUES(?,?,?,?)').bind('Ddogr88xvN2', 'image/jpeg', Buffer.from(JPG).toString('base64'), '2026-11-28').run();
     db.fechar();
-    const r = await gerar({ saida, banco });
+    const clientes = join(dirname(saida), 'reforma-clientes.json'), ficticio = await pacoteFicticio([[CNPJ1, '123', A1]]);
+    await assert.rejects(gerar({ saida, banco, clientes }), /Faltam os dados/);
+    writeFileSync(clientes, JSON.stringify({ ...ficticio, cbs: '10,5' })); await assert.rejects(gerar({ saida, banco, clientes }), /cbs/);
+    writeFileSync(clientes, JSON.stringify(ficticio));
+    const r = await gerar({ saida, banco, clientes });
     assert.equal(r.capas, 1);
     assert.equal(r.videos, 88); assert.equal(r.destaques, 6); assert.equal(r.posts, 1);
     for (const f of ['admin.html', 'formularios.html', 'assets/js/painel.mjs']) assert.ok(!existsSync(join(saida, f)), f);
@@ -308,13 +311,25 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     assert.equal((await pegar('/formularios')).h.get('location'), '/modelos');
     assert.equal((await pegar('/admin')).h.get('location'), '/');
     assert.ok(!(await pegar('/sitemap.xml')).t.includes('/formularios'));
-    // calculadora: só a função vai para a pasta publicada, nunca os dados
+    // calculadora: o JSON vai em uma pasta de nome aleatório e só a função chega nele
     assert.equal((await pegar('/calculadora-reforma-tributaria')).s, 200);
     assert.equal((await pegar('/calculadora-reforma-tributaria')).h.get('x-robots-tag'), 'noindex');
     assert.ok(!(await pegar('/sitemap.xml')).t.includes('calculadora'));
     assert.deepEqual(JSON.parse(readFileSync(join(saida, '_routes.json'), 'utf8')).include, ['/api/*']);
     assert.ok(!/^\s*import /m.test(readFileSync(join(saida, '_worker.js'), 'utf8')), '_worker.js precisa funcionar sozinho');
-    assert.ok(!readdirSync(saida, { recursive: true }).some(f => /reforma-clientes|\.sql$/.test(f)));
+    assert.match(r.pastaDados, /^dados-calculadora-[0-9a-f]{32}$/);
+    const arq = join(saida, r.pastaDados, 'reforma-clientes.json'), fn = (await import('file:///' + join(saida, '_worker.js').replaceAll('\\', '/'))).default;
+    const api = async o => { const x = await fn.fetch(new Request('https://site.test/api/calculadora', o), { ASSETS: A }); return { s: x.status, d: await x.json() }; };
+    const [certo] = Object.keys(ficticio.itens), consulta = { method: 'POST', headers: { Origin: 'https://site.test' }, body: JSON.stringify({ id: certo }) };
+    assert.deepEqual((await api(consulta)).d, ficticio.itens[certo]);
+    // o nome secreto não aparece em nenhum arquivo que o visitante recebe, nem nas respostas da função
+    for (const f of readdirSync(saida, { recursive: true }).filter(f => /\.(html|js|json|xml|txt|css)$|_headers|_redirects/.test(f) && !/^_worker\.js$/.test(f))) assert.ok(!readFileSync(join(saida, f), 'utf8').includes(r.pastaDados), f);
+    assert.ok(!JSON.stringify((await api()).d).includes(r.pastaDados));
+    for (const u of ['/dados-calculadora/reforma-clientes.json', '/reforma-clientes.json', '/assets/dados/reforma-clientes.json', '/_worker.js', '/_routes.json']) assert.equal((await pegar(u)).s, 404, u);
+    // trocar o arquivo à mão basta: muda a resposta sem gerar o site de novo; e erros são explicados
+    writeFileSync(arq, '\uFEFF' + JSON.stringify({ ...ficticio, cbs: 9.3 }, null, 2)); assert.equal((await api()).d.cbs, 9.3);
+    writeFileSync(arq, '{"versao": 2,,}'); assert.equal((await api()).s, 503); assert.match((await api(consulta)).d.erro, /erro de digitação/);
+    rmSync(arq); assert.match((await api()).d.erro, /não encontrado/);
     const falhas = [];
     for (const f of readdirSync(saida, { recursive: true }).map(x => x.split('\\').join('/')).filter(x => x.endsWith('.html'))) {
       const t = readFileSync(join(saida, f), 'utf8');
@@ -361,8 +376,8 @@ async function pacoteFicticio(empresas) {
 const A1 = { r: "Alfa D'Ávila Ltda", t: 'LP', g: 'PADRAO', m: 'Teste', iss: 2, pc: 3.65 }, B1 = { r: 'Beta Ltda', t: 'SN', g: 'PADRAO', m: 'Teste', iss: 0, pc: 0 };
 async function comCalculadora() {
   const p = await pacoteFicticio([[CNPJ1, '123', A1], [CNPJ2, '7', B1]]);
-  const env = { DB: abrirBanco(':memory:'), ASSETS };
-  env.DB.importar(montarSql(p).sql);
+  const env = { ASSETS, CALCULADORA: () => JSON.stringify(p) }; // sem banco
+  contas.clear();
   const pedir = (id, ip = '203.0.113.1', h = {}) => estatica.fetch(new Request('https://site.test/api/calculadora', { method: 'POST', body: JSON.stringify({ id }), headers: { Origin: 'https://site.test', 'Content-Type': 'application/json', 'cf-connecting-ip': ip, ...h } }), env);
   return { p, env, pedir };
 }
@@ -386,7 +401,7 @@ test('calculadora: devolve só a empresa do CNPJ e código informados', async ()
 });
 
 test('calculadora: acertos não contam e erros bloqueiam o endereço', async () => {
-  const { p, env, pedir } = await comCalculadora(), certo = Object.keys(p.itens)[0], max = LIMITES.curto[0];
+  const { p, pedir } = await comCalculadora(), certo = Object.keys(p.itens)[0], max = LIMITES.curto[0];
   for (let k = 0; k < max + 5; k++) assert.equal((await pedir(certo)).status, 200);
   const simultaneos = await Promise.all(Array.from({ length: max + 20 }, () => pedir(errado())));
   assert.equal(simultaneos.filter(r => r.status === 404).length, max);
@@ -395,15 +410,15 @@ test('calculadora: acertos não contam e erros bloqueiam o endereço', async () 
   // passados os 15 minutos libera, até o limite do dia
   let erros = max;
   for (let volta = 0; volta < 5; volta++) {
-    await env.DB.prepare("UPDATE calc_tentativas SET ate=1 WHERE chave LIKE 'curto:%'").run();
+    for (const [c, v] of contas) if (c.startsWith('curto:')) v.ate = 1;
     for (let k = 0; k < max; k++) if ((await pedir(errado())).status === 404) erros++;
   }
   assert.equal(erros, LIMITES.dia[0]);
 });
 
 test('calculadora: limite do site segura quem troca de endereço', async () => {
-  const { env, pedir } = await comCalculadora();
-  await env.DB.prepare("INSERT INTO calc_tentativas VALUES('site',?,?)").bind(LIMITES.site[0] - 2, Date.now() + 1e6).run();
+  const { pedir } = await comCalculadora();
+  contas.set('site', { n: LIMITES.site[0] - 2, ate: Date.now() + 1e6 });
   const r = []; const real = console.error; console.error = () => {};
   try { for (let k = 0; k < 5; k++) r.push((await pedir(errado(), '198.51.100.' + k)).status); } finally { console.error = real; }
   assert.deepEqual(r, [404, 404, 429, 429, 429]);
@@ -412,13 +427,10 @@ test('calculadora: limite do site segura quem troca de endereço', async () => {
   assert.equal(o('2001:db8::1'), '2001:db8:0:0'); assert.equal(o('203.0.113.9'), '203.0.113.9');
 });
 
-test('calculadora: importar de novo substitui a lista e recusa arquivo errado', async () => {
-  const { env } = await comCalculadora();
-  const novo = await pacoteFicticio([[CNPJ1, '999', A1]]);
-  env.DB.importar(montarSql(novo).sql);
-  assert.deepEqual((await env.DB.prepare('SELECT id FROM calc_itens').all()).results.map(x => x.id), Object.keys(novo.itens));
-  assert.throws(() => montarSql({ ...novo, itens: {} })); assert.throws(() => montarSql({ ...novo, versao: 1 }));
-  assert.throws(() => montarSql({ ...novo, itens: { "x'); DROP TABLE posts;--": { i: 'AA', c: 'AA' } } }));
+test('calculadora: aponta o que está errado no arquivo', async () => {
+  const { p } = await comCalculadora();
+  assert.equal(defeito(p), null);
+  for (const [ruim, msg] of [[{ versao: 1 }, /formato/], [{ cbs: '10,5' }, /cbs/], [{ grupos: { SAUDE: { nome: 'Saúde', reducao: '60%' } } }, /SAUDE/], [{ itens: {} }, /nenhuma empresa/], [{ itens: { x: { i: 'AA', c: 'AA' } } }, /fora do formato/], [{ sal: '' }, /sal/]]) assert.match(defeito({ ...p, ...ruim }), msg);
 });
 
 test('calculadora: ninguém chega nela por link do site', () => {
