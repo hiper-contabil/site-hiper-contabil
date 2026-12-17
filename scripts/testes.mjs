@@ -7,7 +7,7 @@ import worker from '../worker/index.js';
 import { abrirBanco, ASSETS, atender } from './local.mjs';
 import { cnpjComDv, validarCnpj, validarCpf, campos, visivel, fichaEmBranco, validarFicha } from '../public/assets/js/ficha-esquema.mjs';
 import { formatar } from '../worker/paginas.js';
-import estatica, { LIMITES, origem, contas, defeito } from '../worker/calculadora.js';
+import estatica, { LIMITES, origem, contas, defeito, resumo } from '../worker/calculadora.js';
 
 const senha = randomBytes(8).toString('hex'), outra = randomBytes(8).toString('hex');
 const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 0xff, 0xd9]);
@@ -315,7 +315,7 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     assert.equal((await pegar('/calculadora-reforma-tributaria')).s, 200);
     assert.equal((await pegar('/calculadora-reforma-tributaria')).h.get('x-robots-tag'), 'noindex');
     assert.ok(!(await pegar('/sitemap.xml')).t.includes('calculadora'));
-    assert.deepEqual(JSON.parse(readFileSync(join(saida, '_routes.json'), 'utf8')).include, ['/api/*']);
+    assert.deepEqual(JSON.parse(readFileSync(join(saida, '_routes.json'), 'utf8')).include, ['/api/*', `/${r.pastaDados}/*`]);
     assert.ok(!/^\s*import /m.test(readFileSync(join(saida, '_worker.js'), 'utf8')), '_worker.js precisa funcionar sozinho');
     assert.match(r.pastaDados, /^dados-calculadora-[0-9a-f]{32}$/);
     const arq = join(saida, r.pastaDados, 'reforma-clientes.json'), fn = (await import('file:///' + join(saida, '_worker.js').replaceAll('\\', '/'))).default;
@@ -323,9 +323,14 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     const [certo] = Object.keys(ficticio.itens), consulta = { method: 'POST', headers: { Origin: 'https://site.test' }, body: JSON.stringify({ id: certo }) };
     assert.deepEqual((await api(consulta)).d, ficticio.itens[certo]);
     // o nome secreto não aparece em nenhum arquivo que o visitante recebe, nem nas respostas da função
-    for (const f of readdirSync(saida, { recursive: true }).filter(f => /\.(html|js|json|xml|txt|css)$|_headers|_redirects/.test(f) && !/^_worker\.js$/.test(f))) assert.ok(!readFileSync(join(saida, f), 'utf8').includes(r.pastaDados), f);
+    for (const f of readdirSync(saida, { recursive: true }).filter(f => /\.(html|js|json|xml|txt|css)$|_headers|_redirects/.test(f) && !/^_(worker\.js|routes\.json)$/.test(f))) assert.ok(!readFileSync(join(saida, f), 'utf8').includes(r.pastaDados), f);
     assert.ok(!JSON.stringify((await api()).d).includes(r.pastaDados));
     for (const u of ['/dados-calculadora/reforma-clientes.json', '/reforma-clientes.json', '/assets/dados/reforma-clientes.json', '/_worker.js', '/_routes.json']) assert.equal((await pegar(u)).s, 404, u);
+    // e, mesmo com o nome secreto, a pasta não é entregue a ninguém
+    for (const u of [r.pastaDados, r.pastaDados.toUpperCase(), r.pastaDados.replaceAll('-', '%2D')]) {
+      const x = await fn.fetch(new Request(`https://site.test/${u}/reforma-clientes.json`), { ASSETS: A });
+      assert.equal(x.status, 404, u); assert.ok(!(await x.text()).includes('itens'));
+    }
     // trocar o arquivo à mão basta: muda a resposta sem gerar o site de novo; e erros são explicados
     writeFileSync(arq, '\uFEFF' + JSON.stringify({ ...ficticio, cbs: 9.3 }, null, 2)); assert.equal((await api()).d.cbs, 9.3);
     writeFileSync(arq, '{"versao": 2,,}'); assert.equal((await api()).s, 503); assert.match((await api(consulta)).d.erro, /erro de digitação/);
@@ -371,7 +376,7 @@ async function pacoteFicticio(empresas) {
     const { id, chave } = await derivar(cnpj, codigo, sal, iteracoes), iv = randomBytes(12);
     itens[id] = { i: b64(iv), c: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, chave, new TextEncoder().encode(JSON.stringify(dados)))) };
   }
-  return { versao: 2, gerado_em: '01/01/2026', cbs: 10.5, grupos: { PADRAO: { nome: "Padrão d'água", reducao: 0 } }, sal: b64(sal), iteracoes, itens };
+  return { versao: 2, gerado_em: '01/01/2026', cbs: 10.4, ibs: 0.1, grupos: { PADRAO: { nome: "Padrão d'água", reducao: 0 } }, sal: b64(sal), iteracoes, itens };
 }
 const A1 = { r: "Alfa D'Ávila Ltda", t: 'LP', g: 'PADRAO', m: 'Teste', iss: 2, pc: 3.65 }, B1 = { r: 'Beta Ltda', t: 'SN', g: 'PADRAO', m: 'Teste', iss: 0, pc: 0 };
 async function comCalculadora() {
@@ -386,7 +391,7 @@ const errado = () => randomBytes(16).toString('hex');
 test('calculadora: devolve só a empresa do CNPJ e código informados', async () => {
   const { p, env, pedir } = await comCalculadora();
   const cfg = await (await estatica.fetch(new Request('https://site.test/api/calculadora'), env)).json();
-  assert.equal(cfg.cbs, 10.5); assert.equal(cfg.grupos.PADRAO.nome, "Padrão d'água"); assert.equal(cfg.itens, undefined);
+  assert.equal(cfg.cbs, 10.4); assert.equal(cfg.ibs, 0.1); assert.equal(cfg.grupos.PADRAO.nome, "Padrão d'água"); assert.equal(cfg.itens, undefined);
   const { id, chave } = await derivar(CNPJ1, '123', Buffer.from(cfg.sal, 'base64'), cfg.iteracoes);
   const r = await pedir(id), caixa = await r.json();
   assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store'); assert.deepEqual(Object.keys(caixa), ['i', 'c']);
@@ -430,7 +435,32 @@ test('calculadora: limite do site segura quem troca de endereço', async () => {
 test('calculadora: aponta o que está errado no arquivo', async () => {
   const { p } = await comCalculadora();
   assert.equal(defeito(p), null);
-  for (const [ruim, msg] of [[{ versao: 1 }, /formato/], [{ cbs: '10,5' }, /cbs/], [{ grupos: { SAUDE: { nome: 'Saúde', reducao: '60%' } } }, /SAUDE/], [{ itens: {} }, /nenhuma empresa/], [{ itens: { x: { i: 'AA', c: 'AA' } } }, /fora do formato/], [{ sal: '' }, /sal/]]) assert.match(defeito({ ...p, ...ruim }), msg);
+  for (const [ruim, msg] of [[{ versao: 1 }, /formato/], [{ cbs: '10,4' }, /cbs/], [{ ibs: '0,1' }, /ibs/], [{ versao: 3 }, /fora do formato/], [{ grupos: { SAUDE: { nome: 'Saúde', reducao: '60%' } } }, /SAUDE/], [{ itens: {} }, /nenhuma empresa/], [{ itens: { x: { i: 'AA', c: 'AA' } } }, /fora do formato/], [{ sal: '' }, /sal/]]) assert.match(defeito({ ...p, ...ruim }), msg);
+});
+
+test('calculadora: arquivo sem "ibs" (antigo) continua valendo', async () => {
+  const { p } = await comCalculadora(); delete p.ibs;
+  assert.equal(defeito(p), null);
+});
+
+test('calculadora versão 3: confere o código e bloqueia o CNPJ depois de 8 erros', async () => {
+  const { p, env } = await comCalculadora(), id = errado(), prova = errado();
+  Object.assign(p, { versao: 3, itens: { [id]: { i: 'AAAA', c: 'BBBB', v: await resumo(prova) } } });
+  assert.equal(defeito(p), null);
+  let n = 0; // cada pedido vem de um endereço diferente
+  const pedir = async (corpo, e = env) => { const r = await estatica.fetch(new Request('https://site.test/api/calculadora', { method: 'POST', body: JSON.stringify(corpo), headers: { Origin: 'https://site.test', 'cf-connecting-ip': '198.51.100.' + n++ } }), e); return { s: r.status, d: await r.json() }; };
+  const guardado = new Map(), kv = { ...env, CALCULADORA_LIMITES: { get: async k => guardado.get(k) ?? null, put: async (k, v) => { guardado.set(k, v); }, delete: async k => { guardado.delete(k); } } };
+  for (const e of [env, kv]) {
+    contas.clear();
+    assert.deepEqual((await pedir({ id, prova }, e)).d, { i: 'AAAA', c: 'BBBB' });
+    // sem prova, prova errada e CNPJ que não é cliente: mesma resposta
+    const semProva = await pedir({ id }, e), provaErrada = await pedir({ id, prova: errado() }, e), naoCliente = await pedir({ id: errado(), prova }, e);
+    assert.equal(semProva.s, 404); assert.deepEqual(provaErrada, semProva); assert.deepEqual(naoCliente, semProva);
+    assert.equal((await pedir({ id, prova: 'x' }, e)).s, 400);
+    assert.equal((await pedir({ id, prova }, e)).s, 200); // acertou: zera os erros
+    for (let k = 0; k < LIMITES.empresa[0]; k++) assert.equal((await pedir({ id, prova: errado() }, e)).s, 404);
+    const b = await pedir({ id, prova }, e); assert.equal(b.s, 429); assert.match(b.d.erro, /este CNPJ ficou bloqueado/);
+  }
 });
 
 test('calculadora: ninguém chega nela por link do site', () => {

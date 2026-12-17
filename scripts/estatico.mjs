@@ -20,8 +20,8 @@ const PUB = path.join(RAIZ, 'public');
 const FORA = ['admin.html', 'formularios.html', 'assets/css/app.css', 'assets/js/painel.mjs', 'assets/js/portal.mjs', 'assets/js/ficha.mjs', 'assets/js/ficha-esquema.mjs', 'assets/js/comum.mjs'];
 const DADOS = '/assets/dados/conteudo.json';
 
-// a calculadora precisa de servidor: só /api/* passa por ele, o resto continua sendo arquivo
-const ROTAS = { version: 1, include: ['/api/*'], exclude: [] };
+// a calculadora precisa de servidor: só /api/* e a pasta dos dados (que ele recusa) passam por ele
+const rotas = pastaDados => ({ version: 1, include: ['/api/*', `/${pastaDados}/*`], exclude: [] });
 
 // troca exatamente o que se espera encontrar; se o HTML mudar, avisa em vez de gerar errado
 function trocar(texto, de, para, arquivo, minimo = 1) {
@@ -101,7 +101,7 @@ export async function gerar({ saida = path.join(RAIZ, 'estatico'), banco = path.
     mkdirSync(path.join(saida, pastaDados));
     cpSync(clientes, path.join(saida, pastaDados, 'reforma-clientes.json'));
     writeFileSync(path.join(saida, '_worker.js'), trocar(readFileSync(path.join(RAIZ, 'worker', 'calculadora.js'), 'utf8'), "'/dados-calculadora/reforma-clientes.json'", `'/${pastaDados}/reforma-clientes.json'`, 'calculadora.js'));
-    writeFileSync(path.join(saida, '_routes.json'), JSON.stringify(ROTAS));
+    writeFileSync(path.join(saida, '_routes.json'), JSON.stringify(rotas(pastaDados)));
     writeFileSync(path.join(saida, '.assetsignore'), '_worker.js\n_routes.json\n'); // só para wrangler.estatico.jsonc
 
     return { empresas: Object.keys(pacote.itens).length, gerado: pacote.gerado_em, pastaDados, videos: dados.videos.length, capas, destaques: dados.videos.filter(v => v.destaque).length, posts: posts.length, saida };

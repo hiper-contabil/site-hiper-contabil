@@ -33,7 +33,7 @@ npm test
 - `/formularios`: portal do empregador (ficha de admissão); `/formularios?previa=1` mostra o modelo
 - `/admin`: painel da equipe (Master e usuários restritos por área)
 - `/privacidade`: política de privacidade
-- `/calculadora-reforma-tributaria`: calculadora para clientes. Não aparece em nenhum menu nem no Google: só chega quem recebe o endereço
+- `/calculadora-reforma-tributaria`: calculadora para clientes e para quem quer simular sem se identificar. Não aparece em nenhum menu nem no Google: só chega quem recebe o endereço
 
 ## Publicar só o site, sem login (versão estática)
 
@@ -81,18 +81,20 @@ Para ligar o domínio, siga a seção "Domínio" mais abaixo. No Pages, o domín
 
 ## Calculadora da Reforma Tributária
 
-Os dados ficam em um arquivo JSON, sem banco de dados. O original fica em `.local/reforma-clientes.json`, e `npm run estatico` o copia para `estatico/dados-calculadora-<código>/reforma-clientes.json`. O código do nome da pasta é aleatório e muda a cada geração: é ele que impede alguém de baixar a lista inteira.
+Os dados ficam em um arquivo JSON, sem banco de dados. O original fica em `.local/reforma-clientes.json`, e `npm run estatico` o copia para `estatico/dados-calculadora-<código>/reforma-clientes.json`. O código do nome da pasta é aleatório e muda a cada geração: é ele que impede alguém de baixar a lista inteira. Além disso, a função recusa qualquer pedido feito direto a essa pasta.
 
 O navegador calcula um identificador a partir do CNPJ e do código do cliente e envia só ele. A função `/api/calculadora` (`_worker.js`) lê o JSON e devolve só o registro daquela empresa, ainda cifrado.
 
-**Limites de consultas erradas** (em `worker/calculadora.js`): 10 a cada 15 minutos e 30 por dia por endereço de internet, e 500 por dia no total. A contagem fica na memória de cada servidor do Cloudflare, então é aproximada.
+**Limites de consultas erradas** (em `worker/calculadora.js`): 10 a cada 15 minutos e 30 por dia por endereço de internet, e 500 por dia no total. Essa contagem fica na memória de cada servidor do Cloudflare, então é aproximada.
+
+**Versão 3 do JSON (opcional):** o sistema já aceita um JSON em que o servidor reconhece o CNPJ sem saber qual é e, depois de 8 erros, bloqueia aquele CNPJ até o dia seguinte. Só vale quando o programa que cria o JSON passar a gerar `"versao": 3`. Para que essa contagem seja a mesma em todos os servidores do Cloudflare, crie um KV e ligue-o ao projeto com o nome `CALCULADORA_LIMITES`; sem ele, a contagem é aproximada.
 
 **Nunca** coloque o JSON em `public/` ou no GitHub, nem divulgue o nome da pasta `dados-calculadora-...`.
 
 ### O que dá para mudar à mão no JSON
 
-- `cbs`: a alíquota. Número com ponto e sem aspas, como `10.5`.
-- `grupos`: o nome e a `reducao` de cada ramo, de 0 a 100, sem aspas.
+- `cbs` e `ibs`: as alíquotas. Números com ponto e sem aspas, como `10.4` e `0.1`. Não apague a linha do `ibs`: sem ela, a calculadora entende que `cbs` traz a soma das duas.
+- `grupos`: o nome e a `reducao` de cada ramo, de 0 a 100, sem aspas. Vale só para o cliente identificado: as reduções da simulação sem identificação ficam em `ATIVIDADES`, em `public/assets/js/calculadora-reforma.js`, e nos textos da página.
 - `gerado_em`: a data, para conferir depois se a versão nova está no ar.
 - `itens`, `sal` e `iteracoes`: **não mexer**. As empresas são cifradas. Para incluir, tirar ou corrigir uma empresa é preciso gerar o JSON de novo no programa que o cria e trocar o arquivo inteiro.
 
