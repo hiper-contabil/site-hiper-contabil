@@ -2,3 +2,9 @@
 /post/* /blog/:splat 301
 /midias /videos 301
 /admissao /formularios 302
+/CNPJtecnico /cnpj-tecnico 301
+/CNPJTecnico /cnpj-tecnico 301
+/cnpjtecnico /cnpj-tecnico 301
+/CNPJ-tecnico /cnpj-tecnico 301
+/CNPJ-Tecnico /cnpj-tecnico 301
+/Cnpj-tecnico /cnpj-tecnico 301

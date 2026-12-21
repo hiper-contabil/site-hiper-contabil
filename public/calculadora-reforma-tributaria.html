@@ -73,7 +73,7 @@
     <p class="nota"><strong>Comparamos os impostos sobre o consumo:</strong> PIS, COFINS e ISS até 31/12/2026 com CBS, IBS e ISS a partir de 01/01/2027. Válido para empresas do Lucro Presumido e do Lucro Real. O Simples Nacional tem regras próprias na reforma e não usa esta calculadora.</p>
     <details class="sim-metodo"><summary>Como calculamos</summary>
       <p><strong>Até 31/12/2026:</strong> o valor cobrado já tem dentro o PIS e a COFINS (3,65% no regime cumulativo ou 9,25% no não cumulativo do Lucro Real) e o ISS do seu município.</p>
-      <p><strong>A partir de 01/01/2027:</strong> o PIS e a COFINS deixam de existir e entram a CBS de <span data-rt="cbs">10,40%</span> e o IBS de <span data-rt="ibs">0,10%</span> (<span data-rt="cbsibs">10,50%</span> no total), com a redução prevista para o seu ramo de atividade, calculados sobre o valor do serviço sem impostos. O ISS continua dentro do valor do serviço.</p>
+      <p><strong>A partir de 01/01/2027:</strong> o PIS e a COFINS deixam de existir e entram a CBS de <span data-rt="cbs">10,40%</span> e o IBS de <span data-rt="ibs">0,10%</span> (<span data-rt="cbsibs">10,50%</span> no total), com a redução prevista para o seu ramo de atividade, calculados sobre o valor do serviço sem impostos. O ISS continua por dentro do preço do serviço, mas não entra na base da CBS e do IBS (LC 214/2025, art. 12, § 2º, V), e a CBS e o IBS não entram na base do ISS.</p>
       <p>Comparamos somente os <strong>impostos sobre o consumo</strong>: PIS, COFINS e ISS de hoje com CBS, IBS e ISS a partir de 2027. "Fica para você" é o valor depois desses impostos. Simulação informativa: não considera créditos de PIS/COFINS, de CBS ou de IBS, retenções nem regras específicas do seu contrato.</p>
     </details>
     <aside class="rt-contato" aria-label="Fale com a Hiper">
@@ -173,6 +173,8 @@
         </dl>
       </div>
       <fieldset class="rt-caminhos"><legend>O que você quer descobrir?</legend>
+        <label class="rt-caminho" for="rt-q-ajuste"><input type="radio" name="rt-pergunta" id="rt-q-ajuste" value="ajuste">
+          <span><strong>Tenho contratos em andamento. Como devo ajustar o valor, substituindo os impostos que saem pelos que entram em 2027?</strong><small>Informe o valor atual do contrato. Saem o PIS e a COFINS, entram a CBS e o IBS, e o ISS continua. O valor que fica para a sua empresa não muda.</small></span></label>
         <label class="rt-caminho" for="rt-q-fica"><input type="radio" name="rt-pergunta" id="rt-q-fica" value="fica">
           <span><strong>Quanto sobra para mim de cada nota que eu emito, depois de pagar os impostos?</strong><small>Você informa o valor total da nota, de hoje ou de 2027, e vê quanto vai para impostos e quanto fica para a sua empresa.</small></span></label>
         <label class="rt-caminho" for="rt-q-cobrar"><input type="radio" name="rt-pergunta" id="rt-q-cobrar" value="cobrar">

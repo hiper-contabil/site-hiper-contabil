@@ -33,6 +33,7 @@ npm test
 - `/formularios`: portal do empregador (ficha de admissão); `/formularios?previa=1` mostra o modelo
 - `/admin`: painel da equipe (Master e usuários restritos por área)
 - `/privacidade`: política de privacidade
+- `/cnpj-tecnico`: passo a passo do CNPJ Técnico. Como a calculadora, não aparece em menu nem no Google: só chega quem recebe o endereço (também abre por `/CNPJtecnico` e variações, em `public/_redirects`). Os prints ficam em `public/assets/img/cnpj-tecnico/`
 - `/calculadora-reforma-tributaria`: calculadora para clientes e para quem quer simular sem se identificar. Não aparece em nenhum menu nem no Google: só chega quem recebe o endereço
 
 ## Publicar só o site, sem login (versão estática)
@@ -88,6 +89,8 @@ O navegador calcula um identificador a partir do CNPJ e do código do cliente e 
 **Limites de consultas erradas** (em `worker/calculadora.js`): 10 a cada 15 minutos e 30 por dia por endereço de internet, e 500 por dia no total. Essa contagem fica na memória de cada servidor do Cloudflare, então é aproximada.
 
 **Versão 3 do JSON (opcional):** o sistema já aceita um JSON em que o servidor reconhece o CNPJ sem saber qual é e, depois de 8 erros, bloqueia aquele CNPJ até o dia seguinte. Só vale quando o programa que cria o JSON passar a gerar `"versao": 3`. Para que essa contagem seja a mesma em todos os servidores do Cloudflare, crie um KV e ligue-o ao projeto com o nome `CALCULADORA_LIMITES`; sem ele, a contagem é aproximada.
+
+**Conta de 2027:** o ISS fica por dentro do preço do serviço, fora da base da CBS e do IBS, e elas ficam fora da base do ISS. As fórmulas estão em `c2027Total` e `c2027Liq`, em `public/assets/js/calculadora-reforma.js`.
 
 **Nunca** coloque o JSON em `public/` ou no GitHub, nem divulgue o nome da pasta `dados-calculadora-...`.
 

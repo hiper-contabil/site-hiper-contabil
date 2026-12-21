@@ -315,6 +315,10 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     assert.equal((await pegar('/calculadora-reforma-tributaria')).s, 200);
     assert.equal((await pegar('/calculadora-reforma-tributaria')).h.get('x-robots-tag'), 'noindex');
     assert.ok(!(await pegar('/sitemap.xml')).t.includes('calculadora'));
+    // CNPJ Técnico: só pelo endereço, que também abre escrito do jeito do material impresso
+    assert.equal((await pegar('/cnpj-tecnico')).h.get('x-robots-tag'), 'noindex');
+    assert.ok(!(await pegar('/sitemap.xml')).t.includes('cnpj-tecnico'));
+    assert.equal((await pegar('/CNPJtecnico')).h.get('location'), '/cnpj-tecnico');
     assert.deepEqual(JSON.parse(readFileSync(join(saida, '_routes.json'), 'utf8')).include, ['/api/*', `/${r.pastaDados}/*`]);
     assert.ok(!/^\s*import /m.test(readFileSync(join(saida, '_worker.js'), 'utf8')), '_worker.js precisa funcionar sozinho');
     assert.match(r.pastaDados, /^dados-calculadora-[0-9a-f]{32}$/);
@@ -463,6 +467,22 @@ test('calculadora versão 3: confere o código e bloqueia o CNPJ depois de 8 err
   }
 });
 
+test('calculadora: em 2027 o ISS fica fora da base da CBS e do IBS', () => {
+  const js = readFileSync('public/assets/js/calculadora-reforma.js', 'utf8'), a = js.indexOf('function c2026Total'), b = js.indexOf('/* ---------- etiqueta');
+  assert.ok(a > 0 && b > a);
+  const perto = (x, y) => assert.ok(Math.abs(x - y) < 0.005, `${x} deveria ser ${y}`);
+  for (const [pc, reducao, i] of [[3.65, 0, 0.02], [9.25, 60, 0.05], [3.65, 70, 0]]) {
+    const r = 1 - reducao / 100, f = new Function('empresa', 'aliqCbs', 'aliqIbs', js.slice(a, b) + '; return { c2026Total, c2027Total, c2027Liq };')({ pc }, () => 10.4 * r, () => 0.1 * r);
+    const x = f.c2027Liq(f.c2026Total(10000, i).liq, i), servico = x.total - x.cbs - x.ibs;
+    perto(x.liq, 10000 * (1 - pc / 100 - i));  // o que fica para a empresa não muda
+    perto(x.iss, servico * i);                 // ISS só sobre o serviço
+    perto(x.cbs, (servico - x.iss) * 0.104 * r); perto(x.ibs, (servico - x.iss) * 0.001 * r);
+    perto(f.c2027Total(x.total, i).liq, x.liq); // ida e volta
+  }
+  const f = new Function('empresa', 'aliqCbs', 'aliqIbs', js.slice(a, b) + '; return c2027Liq(9800, 0.02);')({ pc: 3.65 }, () => 10.4, () => 0.1);
+  perto(f.iss, 200); perto(f.cbs, 1019.2); perto(f.ibs, 9.8); perto(f.total, 11029); // serviço de R$ 10.000
+});
+
 test('calculadora: ninguém chega nela por link do site', () => {
-  for (const f of readdirSync('public', { recursive: true }).filter(x => x.endsWith('.html') && !x.startsWith('calculadora'))) assert.ok(!readFileSync('public/' + f, 'utf8').includes('calculadora-reforma'), f);
+  for (const f of readdirSync('public', { recursive: true }).filter(x => x.endsWith('.html') && !x.startsWith('calculadora') && !x.startsWith('cnpj-tecnico'))) for (const p of ['calculadora-reforma', 'cnpj-tecnico']) assert.ok(!readFileSync('public/' + f, 'utf8').includes(p), f + ' -> ' + p);
 });

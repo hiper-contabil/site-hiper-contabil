@@ -360,6 +360,7 @@
   function marcado(nome) { var m = raiz.querySelector('input[name="' + nome + '"]:checked'); return m ? m.value : null; }
 
   var PERGUNTAS = {
+    ajuste: { titulo: "Tenho contratos em andamento. Como devo ajustar o valor, substituindo os impostos que saem pelos que entram em 2027?", periodo: false },
     fica:   { titulo: "Quanto sobra para mim de cada nota que eu emito, depois de pagar os impostos?", periodo: true },
     cobrar: { titulo: "Quero receber um valor certo, já livre de impostos. Quanto preciso cobrar do meu cliente?", periodo: true },
     manter: { titulo: "Em 2027 os impostos mudam. Quanto eu preciso cobrar pelo meu serviço para continuar ganhando o mesmo que ganho hoje, depois de pagar os impostos?", periodo: false },
@@ -382,6 +383,9 @@
     } else if (p === "cobrar") {
       rot = "Quanto você quer que fique para a empresa" + q + " (R$)";
       ajuda = "Valor já descontado dos impostos tratados na reforma: " + (per === "2027" ? "CBS, IBS e ISS." : per === "2026" ? "PIS, COFINS e ISS." : "PIS, COFINS e ISS até 2026; CBS, IBS e ISS a partir de 2027.");
+    } else if (p === "ajuste") {
+      rot = "Valor atual do contrato, já com impostos (R$)";
+      ajuda = "O valor que vai hoje na nota fiscal, com PIS, COFINS e ISS incluídos.";
     } else if (p === "impostos") {
       rot = "Quanto você fatura por mês hoje, já com impostos (R$)";
       ajuda = "A soma das suas notas fiscais de um mês. Para 2027, consideramos o mesmo faturamento.";
@@ -421,14 +425,19 @@
   });
 
   /* ---------- contas ---------- */
-  // Até 31/12/2026: PIS/COFINS e ISS dentro do total.  A partir de 2027: CBS e IBS sobre o valor sem impostos, ISS dentro do total.
+  // Até 31/12/2026: PIS/COFINS e ISS dentro do total.
+  // A partir de 2027 (L = líquido, i = ISS, t = CBS + IBS já com a redução do ramo):
+  //   preço do serviço S = L / (1 - i), com o ISS por dentro (ISS = S x i);
+  //   CBS e IBS = L x alíquota: o ISS fica fora da base delas (LC 214/2025, art. 12, § 2º, V)
+  //   e elas não entram na base do ISS;
+  //   total da nota T = S + CBS + IBS.  Partindo do total: L = T / (1 / (1 - i) + t).
   function c2026Total(T, iss) { var pc = T * empresa.pc / 100, i = T * iss; return { ano: 2026, total: T, pc: pc, cbs: 0, ibs: 0, iss: i, liq: T - pc - i }; }
   function c2026Liq(L, iss) { return c2026Total(L / (1 - empresa.pc / 100 - iss), iss); }
   function c2027Total(T, iss) {
-    var tc = aliqCbs() / 100, ti = aliqIbs() / 100, i = T * iss, liq = (T - i) / (1 + tc + ti);
-    return { ano: 2027, total: T, pc: 0, cbs: liq * tc, ibs: liq * ti, iss: i, liq: liq };
+    var tc = aliqCbs() / 100, ti = aliqIbs() / 100, liq = T / (1 / (1 - iss) + tc + ti), servico = liq / (1 - iss);
+    return { ano: 2027, total: T, pc: 0, cbs: liq * tc, ibs: liq * ti, iss: servico * iss, liq: liq };
   }
-  function c2027Liq(L, iss) { var t = (aliqCbs() + aliqIbs()) / 100; return c2027Total(L * (1 + t) / (1 - iss), iss); }
+  function c2027Liq(L, iss) { var t = (aliqCbs() + aliqIbs()) / 100; return c2027Total(L / (1 - iss) + L * t, iss); }
 
   /* ---------- etiqueta do preço ---------- */
   function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; }
@@ -454,7 +463,9 @@
       texto = "Valor do serviço: " + brl(c.total) + " (impostos embutidos)";
     } else {
       // Na ordem em que a pessoa preenche a nota; o que fica para a empresa vai num bloco separado.
-      var servico = c.total - c.cbs - c.ibs;
+      // Valores em centavos, para a soma das linhas da nota bater exatamente com o total.
+      var r2 = function (v) { return Math.round(v * 100 + 1e-7) / 100; };
+      var servico = r2(c.total) - r2(c.cbs) - r2(c.ibs);
       linha("Valor do serviço (digite este valor no campo \"Valor do serviço\" da nota)", servico, "rt-etq-servico", "O ISS de " + brl(c.iss) + " já está dentro desse valor.");
       linha("CBS " + pct(aliqCbs()) + " (destacar na nota)", c.cbs);
       linha("IBS " + pct(aliqIbs()) + " (destacar na nota)", c.ibs);
@@ -531,6 +542,17 @@
       sub = "para continuar ficando com " + brl(a.liq) + ", como hoje ao cobrar " + brl(valor) + ". " +
         (Math.abs(dif) < 0.005 ? "O valor cobrado não muda." : (dif > 0 ? "São " : "São ") + brl(Math.abs(dif)) + " (" + pct(Math.abs(dif) / a.total * 100) + ") " + (dif > 0 ? "a mais" : "a menos") + " que hoje.");
       msg = "hoje cobro " + brl(valor) + "; a partir de 2027 devo cobrar " + brl(b.total);
+    } else if (p === "ajuste") {
+      // Contrato em andamento: tira PIS, COFINS e ISS do valor de hoje, chega ao que fica para a
+      // empresa e, a partir dele, monta o valor de 2027 com ISS, CBS e IBS (mesma conta da pergunta "manter").
+      a = c2026Total(valor, iss); b = c2027Liq(a.liq, iss); principal = b; outro = a;
+      var ra = (b.total / a.total - 1) * 100;
+      rot = "Novo valor do contrato a partir de 01/01/2027";
+      valorTxt = brl(b.total);
+      sub = "Do contrato de " + brl(valor) + " saem o PIS e a COFINS (" + brl(a.pc) + ") e entram a CBS (" + brl(b.cbs) + ") e o IBS (" + brl(b.ibs) + "). O ISS continua. " +
+        (Math.abs(ra) < 0.005 ? "O valor do contrato não muda" : "O contrato passa para " + brl(b.total) + " (" + (ra > 0 ? "+" : "−") + pct(Math.abs(ra)) + ")") +
+        ", e continuam ficando " + brl(a.liq) + " para a empresa.";
+      msg = "meu contrato de " + brl(valor) + " deve passar para " + brl(b.total) + " a partir de 2027, trocando PIS e COFINS por CBS e IBS";
     } else if (p === "impostos") {
       // mesmo faturamento nos dois períodos
       a = c2026Total(valor, iss); b = c2027Total(valor, iss); principal = b; outro = a;
@@ -577,7 +599,7 @@
     } else if (p === "nota") {
       // O valor informado é o serviço na nota, com o ISS dentro; CBS e IBS vão por fora.
       var tt = (aliqCbs() + aliqIbs()) / 100;
-      b = c2027Total(valor * (1 + tt) / (1 + iss * tt), iss); a = c2026Total(valor, iss); principal = b; outro = a;
+      b = c2027Total(valor + valor * (1 - iss) * tt, iss); a = c2026Total(valor, iss); principal = b; outro = a;
       rot = "Total da sua nota fiscal a partir de 01/01/2027";
       valorTxt = brl(b.total);
       sub = "Valor do serviço: " + brl(b.total - b.cbs - b.ibs) + ", com o ISS de " + brl(b.iss) + " incluído. Em destaque: CBS de " + brl(b.cbs) + " e IBS de " + brl(b.ibs) +
@@ -599,7 +621,7 @@
     }
 
     $("rt-r-pergunta").textContent = PERGUNTAS[p].titulo;
-    var INFORMADO = { cobrar: "Quer que fique para a empresa: ", impostos: "Faturamento mensal, com impostos: ", contrato: "Contrato mensal, com impostos: ", nota: "Valor do serviço na nota, com ISS: " };
+    var INFORMADO = { ajuste: "Contrato atual, com impostos: ", cobrar: "Quer que fique para a empresa: ", impostos: "Faturamento mensal, com impostos: ", contrato: "Contrato mensal, com impostos: ", nota: "Valor do serviço na nota, com ISS: " };
     var informado = (INFORMADO[p] || "Valor cobrado do cliente, com impostos: ") + brl(valor);
     if (per) informado = (per === "2026" ? "Até 31/12/2026" : "A partir de 01/01/2027") + " · " + informado;
     else if (p !== "nota") informado = "Hoje · " + informado;
