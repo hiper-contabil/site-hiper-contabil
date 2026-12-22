@@ -1,0 +1,23 @@
+/* Tutorial da guia do INSS (/emissao-guia-INSS): complementa cnpj-tecnico.css, que traz os cartões e passos. */
+.guia h3 { font-size: 1.12em; color: var(--verde-900); margin: 24px 0 6px; }
+.guia .caixa ul:not(.check), .guia .caixa ol { margin: 10px 0; padding-left: 26px; }
+.guia .caixa li { margin: 6px 0; }
+.guia #salario-base { scroll-margin-top: 110px; }
+.guia .nao { background: #fdecea; border-left: 5px solid #c0392b; color: #5f1a13; padding: 14px 18px; border-radius: var(--raio-s); margin: 14px 0; }
+.guia .nao ul { margin: 8px 0; }
+.guia .contas { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: .96em; }
+.guia .contas th, .guia .contas td { text-align: left; vertical-align: top; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--linha); }
+.guia .contas .n { text-align: right; white-space: nowrap; }
+.guia .contas .t td { font-weight: 700; color: var(--verde); }
+.guia .contas td { font-variant-numeric: tabular-nums; }
+.guia #simulador { scroll-margin-top: 110px; }
+.guia .sim-passo { gap: 20px; margin: 18px 0; }
+.guia .sim-passo input { width: 100%; font-size: 1.15rem; }
+.guia .sim-passo input::placeholder { color: #6b776f; opacity: 1; }
+.guia .sim-passo small { font: 400 .9rem/1.45 var(--f-body); color: var(--texto-2); }
+.guia .sim-erro { margin: 0; font-weight: 600; }
+.guia .v { display: block; font: 800 clamp(2.2rem, 7vw, 3.2rem)/1.2 var(--f-display); color: var(--verde); }
+.guia .av { font-weight: 700; color: #8a2a16; }
+.guia .peq { font-size: .88rem; color: var(--texto-2); }
+@media (max-width: 600px) { .guia .contas { font-size: .86em; } }
+@media print { .guia .nao, .guia .contas { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

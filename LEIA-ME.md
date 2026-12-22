@@ -34,6 +34,7 @@ npm test
 - `/admin`: painel da equipe (Master e usuários restritos por área)
 - `/privacidade`: política de privacidade
 - `/cnpj-tecnico`: passo a passo do CNPJ Técnico. Fica no menu "Ferramentas", mas não aparece no Google (também abre por `/CNPJtecnico` e variações, em `public/_redirects`). Os prints ficam em `public/assets/img/cnpj-tecnico/`
+- `/emissao-guia-INSS`: passo a passo da guia do INSS, com simulador do salário base. Fica no menu "Ferramentas" e aparece no Google (também abre em minúsculas, por `public/_redirects`). Os prints ficam em `public/assets/img/guia-inss/`. **Todo ano**, com a tabela nova do INSS, atualize `ANO`, `MIN` e `TETO` em `public/assets/js/guia-inss.js` e os valores escritos na página
 - `/calculadora-reforma-tributaria`: calculadora para clientes e para quem quer simular sem se identificar. Fica no menu "Ferramentas", mas não aparece no Google
 
 ## Publicar só o site, sem login (versão estática)
