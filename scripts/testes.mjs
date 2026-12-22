@@ -483,6 +483,12 @@ test('calculadora: em 2027 o ISS fica fora da base da CBS e do IBS', () => {
   perto(f.iss, 200); perto(f.cbs, 1019.2); perto(f.ibs, 9.8); perto(f.total, 11029); // serviço de R$ 10.000
 });
 
-test('calculadora: ninguém chega nela por link do site', () => {
-  for (const f of readdirSync('public', { recursive: true }).filter(x => x.endsWith('.html') && !x.startsWith('calculadora') && !x.startsWith('cnpj-tecnico'))) for (const p of ['calculadora-reforma', 'cnpj-tecnico']) assert.ok(!readFileSync('public/' + f, 'utf8').includes(p), f + ' -> ' + p);
+test('menu Ferramentas: em todas as páginas, antes de Contato, com a calculadora e o CNPJ Técnico', () => {
+  const paginas = readdirSync('public', { recursive: true }).filter(x => x.endsWith('.html')).map(f => [f, readFileSync('public/' + f, 'utf8')]).filter(([, h]) => h.includes('id="menu-principal"'));
+  assert.ok(paginas.length > 20);
+  for (const [f, h] of paginas) {
+    const menu = h.slice(h.indexOf('id="menu-principal"'), h.indexOf('</nav>', h.indexOf('id="menu-principal"')));
+    const ordem = ['href="/blog"', '>Ferramentas ', 'href="/calculadora-reforma-tributaria"', 'href="/cnpj-tecnico"', 'href="/contato"'].map(x => menu.indexOf(x));
+    assert.ok(ordem.every((p, i) => p > (i ? ordem[i - 1] : -1)), f + ' -> ' + ordem);
+  }
 });

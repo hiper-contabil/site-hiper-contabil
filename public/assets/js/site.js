@@ -191,22 +191,24 @@ window.hiperValor = function (t) {
     if (secoes.length) { window.addEventListener("scroll", marcar, { passive: true }); marcar(); }
   })();
 
-  var sol = document.querySelector(".nav-sol");
-  if (sol) {
-    var solBtn = sol.querySelector("button");
-    solBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var a = sol.classList.toggle("aberto");
-      solBtn.setAttribute("aria-expanded", a ? "true" : "false");
-    });
-    document.addEventListener("click", function (e) { if (!sol.contains(e.target)) { sol.classList.remove("aberto"); solBtn.setAttribute("aria-expanded", "false"); } });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { sol.classList.remove("aberto"); solBtn.setAttribute("aria-expanded", "false"); } });
-    if (window.matchMedia("(hover: hover) and (min-width: 1061px)").matches) {
-      var t;
-      sol.addEventListener("mouseenter", function () { clearTimeout(t); sol.classList.add("aberto"); solBtn.setAttribute("aria-expanded", "true"); });
-      sol.addEventListener("mouseleave", function () { t = setTimeout(function () { sol.classList.remove("aberto"); solBtn.setAttribute("aria-expanded", "false"); }, 180); });
-    }
-  }
+  /* ---------- Menus que abrem uma lista (Soluções e Ferramentas) ---------- */
+  var listas = Array.prototype.slice.call(document.querySelectorAll(".nav-sol"));
+  var abrirLista = function (lista, abrir) {
+    lista.classList.toggle("aberto", abrir);
+    lista.querySelector("button").setAttribute("aria-expanded", abrir ? "true" : "false");
+  };
+  // fecha todas, menos a informada
+  var fecharListas = function (menos) { listas.forEach(function (l) { if (l !== menos) abrirLista(l, false); }); };
+  document.addEventListener("click", function (e) { fecharListas(listas.find(function (l) { return l.contains(e.target); })); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecharListas(); });
+  var comMouse = window.matchMedia("(hover: hover) and (min-width: 1061px)").matches;
+  listas.forEach(function (lista) {
+    lista.querySelector("button").addEventListener("click", function () { abrirLista(lista, !lista.classList.contains("aberto")); });
+    if (!comMouse) return;
+    var t;
+    lista.addEventListener("mouseenter", function () { clearTimeout(t); fecharListas(lista); abrirLista(lista, true); });
+    lista.addEventListener("mouseleave", function () { t = setTimeout(function () { abrirLista(lista, false); }, 180); });
+  });
 
   /* ---------- Mapa ---------- */
   document.querySelectorAll(".mapa[data-embed]").forEach(function (m) {
