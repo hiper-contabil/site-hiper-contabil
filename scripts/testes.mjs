@@ -319,6 +319,10 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     assert.equal((await pegar('/cnpj-tecnico')).h.get('x-robots-tag'), 'noindex');
     assert.ok(!(await pegar('/sitemap.xml')).t.includes('cnpj-tecnico'));
     assert.equal((await pegar('/CNPJtecnico')).h.get('location'), '/cnpj-tecnico');
+    // Guia do INSS: aparece no Google e também abre em minúsculas
+    assert.equal((await pegar('/emissao-guia-INSS')).s, 200);
+    assert.equal((await pegar('/emissao-guia-inss')).h.get('location'), '/emissao-guia-INSS');
+    assert.ok((await pegar('/sitemap.xml')).t.includes('/emissao-guia-INSS<'));
     assert.deepEqual(JSON.parse(readFileSync(join(saida, '_routes.json'), 'utf8')).include, ['/api/*', `/${r.pastaDados}/*`]);
     assert.ok(!/^\s*import /m.test(readFileSync(join(saida, '_worker.js'), 'utf8')), '_worker.js precisa funcionar sozinho');
     assert.match(r.pastaDados, /^dados-calculadora-[0-9a-f]{32}$/);
@@ -483,6 +487,12 @@ test('calculadora: em 2027 o ISS fica fora da base da CBS e do IBS', () => {
   perto(f.iss, 200); perto(f.cbs, 1019.2); perto(f.ibs, 9.8); perto(f.total, 11029); // serviço de R$ 10.000
 });
 
-test('calculadora: ninguém chega nela por link do site', () => {
-  for (const f of readdirSync('public', { recursive: true }).filter(x => x.endsWith('.html') && !x.startsWith('calculadora') && !x.startsWith('cnpj-tecnico'))) for (const p of ['calculadora-reforma', 'cnpj-tecnico']) assert.ok(!readFileSync('public/' + f, 'utf8').includes(p), f + ' -> ' + p);
+test('menu Ferramentas: em todas as páginas, antes de Contato, com a calculadora, o CNPJ Técnico e a guia do INSS', () => {
+  const paginas = readdirSync('public', { recursive: true }).filter(x => x.endsWith('.html')).map(f => [f, readFileSync('public/' + f, 'utf8')]).filter(([, h]) => h.includes('id="menu-principal"'));
+  assert.ok(paginas.length > 20);
+  for (const [f, h] of paginas) {
+    const menu = h.slice(h.indexOf('id="menu-principal"'), h.indexOf('</nav>', h.indexOf('id="menu-principal"')));
+    const ordem = ['href="/blog"', '>Ferramentas ', 'href="/calculadora-reforma-tributaria"', 'href="/cnpj-tecnico"', 'href="/emissao-guia-INSS"', 'href="/contato"'].map(x => menu.indexOf(x));
+    assert.ok(ordem.every((p, i) => p > (i ? ordem[i - 1] : -1)), f + ' -> ' + ordem);
+  }
 });
