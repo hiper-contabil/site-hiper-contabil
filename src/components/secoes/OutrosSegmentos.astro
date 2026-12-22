@@ -1,0 +1,11 @@
+---
+import Cabeca from '@/components/ui/Cabeca.astro';
+import Icone from '@/components/ui/Icone.astro';
+import { linkSolucao, solucoes } from '@/data/solucoes';
+interface Props { /** Slug da página aberta, que fica fora da lista. */ atual: string }
+const { atual } = Astro.props;
+---
+<section class="secao papel"><div class="wrap">
+  <Cabeca chamada="Outros segmentos" titulo="Atendemos empresas e profissionais de várias áreas" />
+  <div class="outros">{solucoes.filter(s => s.slug !== atual).map(s => <a href={linkSolucao(s.slug)}><Icone nome={s.icone} />{s.titulo}</a>)}</div>
+</div></section>

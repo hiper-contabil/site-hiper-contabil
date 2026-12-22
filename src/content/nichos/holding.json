@@ -1,0 +1,77 @@
+{
+  "descricao": "Organização do patrimônio familiar, planejamento sucessório e gestão de imóveis com eficiência tributária.",
+  "titulo": "Holding e gestão patrimonial",
+  "texto": "Organização do patrimônio familiar, planejamento sucessório e gestão de imóveis com eficiência tributária.",
+  "mensagemWhatsApp": "Olá! Quero saber mais sobre holding e gestão patrimonial com a Hiper.",
+  "foto": {
+    "arquivo": "holding.jpg",
+    "alt": "Família ou entrega de chaves de imóvel"
+  },
+  "publico": [
+    "Famílias com imóveis",
+    "Investidores imobiliários",
+    "Empresários",
+    "Administradoras de imóveis",
+    "Planejamento sucessório"
+  ],
+  "servicos": [
+    {
+      "icone": "busca",
+      "titulo": "Estudo de viabilidade",
+      "texto": "Análise do patrimônio, da renda e dos objetivos da família antes de qualquer decisão."
+    },
+    {
+      "icone": "predio",
+      "titulo": "Estruturação da holding",
+      "texto": "Constituição, integralização de bens e registros necessários."
+    },
+    {
+      "icone": "pessoas",
+      "titulo": "Planejamento sucessório",
+      "texto": "Doação de quotas com reserva de usufruto, cláusulas de proteção e regras de governança familiar."
+    },
+    {
+      "icone": "casa",
+      "titulo": "Gestão de aluguéis",
+      "texto": "Tributação das receitas de locação pela empresa, comparada ao carnê-leão da pessoa física."
+    },
+    {
+      "icone": "calculadora",
+      "titulo": "Compra e venda de imóveis",
+      "texto": "Apuração dos tributos na venda de imóveis pela holding."
+    },
+    {
+      "icone": "porcentagem",
+      "titulo": "ITBI e ITCMD",
+      "texto": "Análise dos impostos municipais e estaduais envolvidos na integralização e na doação."
+    }
+  ],
+  "pontosDeAtencao": [
+    {
+      "titulo": "Lucros e dividendos em 2026",
+      "texto": "Pela Lei 15.270/2025, lucros acima de R$ 50 mil por mês pagos a uma mesma pessoa física passaram a ter retenção de IR. Planejamos a distribuição."
+    },
+    {
+      "titulo": "Custos de constituição",
+      "texto": "ITBI, cartório e registros precisam entrar na conta antes da decisão."
+    },
+    {
+      "titulo": "A rotina depois da criação",
+      "texto": "A holding é uma empresa: precisa de contabilidade, declarações e decisões registradas."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "A holding reduz impostos sobre aluguéis?",
+      "resposta": "Em muitos casos, sim. Na pessoa física, o aluguel pode ser tributado em até 27,5%. Na holding do Lucro Presumido, a carga costuma ser menor. A simulação mostra a diferença no seu caso."
+    },
+    {
+      "pergunta": "A holding evita inventário?",
+      "resposta": "Com a doação de quotas em vida, os imóveis da holding já estão organizados e a sucessão deles não depende de inventário. O planejamento é feito com apoio jurídico."
+    },
+    {
+      "pergunta": "Holding serve para qualquer família?",
+      "resposta": "Não. Para patrimônios menores, os custos podem superar os ganhos. Por isso começamos sempre pelo estudo de viabilidade."
+    }
+  ]
+}

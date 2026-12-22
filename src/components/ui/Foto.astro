@@ -1,0 +1,7 @@
+---
+// Foto de public/assets/img/fotos. Se o arquivo não carregar, o fundo da marca aparece no lugar (scripts/pagina.ts).
+interface Props { arquivo: string; alt: string; prioridade?: boolean }
+const { arquivo, alt, prioridade = false } = Astro.props;
+const carregamento = prioridade ? { fetchpriority: 'high' as const } : { loading: 'lazy' as const };
+---
+<figure class="foto" data-desc={`Foto: ${alt}`}><img src={`/assets/img/fotos/${arquivo}`} alt={alt} {...carregamento}></figure>

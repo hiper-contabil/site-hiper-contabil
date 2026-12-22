@@ -1,0 +1,24 @@
+---
+// Primeira tela: frase da Hiper, números e o quadro de soluções.
+import BotaoWhatsApp from '@/components/ui/BotaoWhatsApp.astro';
+import Icone from '@/components/ui/Icone.astro';
+import { linkSolucao, solucoesInicio } from '@/data/solucoes';
+
+const numeros = [['+20', 'anos de mercado'], ['+300', 'clientes atendidos'], ['ES', 'e clientes em outros estados']];
+---
+<section class="hero-foto-fundo"><div class="wrap">
+  <div class="hf-texto">
+    <span class="eyebrow">Contabilidade e assessoria · Vitória/ES</span>
+    <h1>Nós cuidamos da burocracia. <span class="destaque">Você cuida das pessoas.</span></h1>
+    <p class="lead">Contabilidade especializada para profissionais e empresas da saúde, com soluções completas para quem empreende em diversos segmentos, no Espírito Santo e em outros estados.</p>
+    <div class="acoes">
+      <BotaoWhatsApp>Agende uma consultoria</BotaoWhatsApp>
+      <a class="btn btn-linha-clara" href="/a-hiper">Conheça a Hiper</a>
+    </div>
+    <div class="numeros">{numeros.map(([n, texto]) => <div><strong>{n}</strong><span>{texto}</span></div>)}</div>
+  </div>
+  <nav class="hf-nichos" id="solucoes" aria-label="Soluções para o seu negócio">
+    <span class="mini-rot">Soluções para o seu negócio</span>
+    <ul>{solucoesInicio.map((s, i) => <li class={s.classe} style={`--i:${i}`}><a href={linkSolucao(s.slug)}><span class="n-ico"><Icone nome={s.icone} /></span><span class="n-txt">{s.titulo}{s.destaque && <small>{s.destaque}</small>}</span><Icone nome="setaDiagonal" /></a></li>)}</ul>
+  </nav>
+</div></section>

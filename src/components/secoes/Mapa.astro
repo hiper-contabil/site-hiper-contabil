@@ -1,0 +1,19 @@
+---
+// Mapa ilustrado com o endereço. O mapa do Google entra por cima da ilustração (scripts/mapa.ts).
+import Icone from '@/components/ui/Icone.astro';
+import { externo, mapas } from '@/data/contato';
+---
+<div class="mapa" data-embed={mapas.incorporado}>
+<svg class="mapa-arte" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="800" height="400" fill="#e8f2ec"/>
+<path d="M560 0C600 80 690 110 800 120V0Z" fill="#cfe4d7"/><path d="M0 330c90-30 170-10 240 30l40 40H0Z" fill="#cfe4d7"/>
+<g stroke="#ffffff" stroke-linecap="round" fill="none">
+<path d="M-20 250 820 120" stroke-width="22"/><path d="M180 -20 330 420" stroke-width="16"/><path d="M520 -20 470 420" stroke-width="14"/>
+<path d="M-20 90 820 300" stroke-width="10"/><path d="M640 -20 760 420" stroke-width="10"/><path d="M60 420 90 -20" stroke-width="8"/>
+<path d="M330 120 610 150" stroke-width="8"/><path d="M250 330 700 260" stroke-width="8"/></g>
+<g transform="translate(400 170)"><circle r="34" fill="#006038" opacity=".16"/><path d="M0 18c0 0-20-17-20-31a20 20 0 0 1 40 0c0 14-20 31-20 31Z" fill="#006038"/><circle cy="-13" r="7" fill="#fff"/></g>
+</svg>
+  <div class="mapa-cartao"><strong>Hiper Contábil</strong><span>Rua Francisco Rubim, 269 – Loja 01 — Bento Ferreira, Vitória – ES</span>
+  <div class="acoes"><a class="btn btn-wa btn-peq" href={mapas.rota} {...externo}><Icone nome="pino" />Como chegar</a><a class="btn btn-contorno btn-peq" href={mapas.google} {...externo}>Abrir no Google Maps</a><a class="btn btn-contorno btn-peq" href={mapas.waze} {...externo}><Icone nome="waze" />Waze</a></div></div>
+</div>
+<script>import '@/scripts/mapa';</script>

@@ -1,0 +1,10 @@
+---
+import Cabeca from '@/components/ui/Cabeca.astro';
+import Contato from './Contato.astro';
+interface Props { id?: string; class?: string }
+const { id, class: classe = 'secao' } = Astro.props;
+---
+<section class={classe} id={id}><div class="wrap">
+  <Cabeca chamada="Contato" titulo="Fale com a Hiper">Aponte a câmera do celular para o QR code e comece a conversa no WhatsApp, ou visite nosso escritório em Bento Ferreira.</Cabeca>
+  <Contato />
+</div></section>

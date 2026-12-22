@@ -1,0 +1,87 @@
+{
+  "descricao": "É a nossa especialidade. Cuidamos da parte contábil, fiscal e trabalhista de médicos, dentistas, psicólogos, fisioterapeutas, clínicas e laboratórios, para você dedicar seu tempo aos pacientes.",
+  "selo": "Nossa especialidade",
+  "titulo": "Contabilidade para profissionais e empresas da saúde",
+  "texto": "É a nossa especialidade. Cuidamos da parte contábil, fiscal e trabalhista de médicos, dentistas, psicólogos, fisioterapeutas, clínicas e laboratórios, para você dedicar seu tempo aos pacientes.",
+  "mensagemWhatsApp": "Olá! Sou da área da saúde e quero saber mais sobre a contabilidade da Hiper.",
+  "foto": {
+    "arquivo": "saude.jpg",
+    "alt": "Profissional da saúde atendendo"
+  },
+  "publico": [
+    "Médicos",
+    "Dentistas",
+    "Psicólogos",
+    "Fisioterapeutas",
+    "Nutricionistas",
+    "Fonoaudiólogos",
+    "Clínicas e consultórios",
+    "Laboratórios e diagnóstico",
+    "Home care"
+  ],
+  "servicos": [
+    {
+      "icone": "calculadora",
+      "titulo": "Pessoa física ou empresa",
+      "texto": "Comparamos carnê-leão e livro-caixa com a abertura de empresa e mostramos, em números, o caminho com menor carga tributária."
+    },
+    {
+      "icone": "predio",
+      "titulo": "Abertura e legalização de clínicas",
+      "texto": "CNPJ, alvarás, registro no conselho de classe, licença sanitária e cadastro no CNES."
+    },
+    {
+      "icone": "porcentagem",
+      "titulo": "Equiparação hospitalar",
+      "texto": "Avaliamos se sua clínica pode reduzir a base de IRPJ e CSLL no Lucro Presumido por prestar serviços hospitalares."
+    },
+    {
+      "icone": "recibo",
+      "titulo": "Notas fiscais e convênios",
+      "texto": "Emissão de NFS-e para pacientes, operadoras e convênios, com controle das retenções na fonte."
+    },
+    {
+      "icone": "pessoaCheck",
+      "titulo": "Folha de pagamento",
+      "texto": "Admissão da equipe, plantonistas, pró-labore e eSocial em dia."
+    },
+    {
+      "icone": "grafico",
+      "titulo": "Gestão e planejamento",
+      "texto": "Relatórios gerenciais, distribuição de lucros e planejamento para o crescimento da clínica."
+    }
+  ],
+  "fatorR": true,
+  "pontosDeAtencao": [
+    {
+      "titulo": "Fator R no Simples Nacional",
+      "texto": "Na saúde, a relação entre folha e faturamento pode levar a empresa do Anexo V para o Anexo III, com alíquotas menores. Acompanhamos esse índice todo mês."
+    },
+    {
+      "titulo": "Retenções de convênios",
+      "texto": "Operadoras e órgãos públicos retêm tributos na fonte. Conferimos cada retenção para que nada seja pago em duplicidade."
+    },
+    {
+      "titulo": "Reforma Tributária",
+      "texto": "Os serviços de saúde têm tratamento diferenciado no IBS e na CBS. Preparamos sua empresa para a transição."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Vale a pena o profissional da saúde abrir empresa?",
+      "resposta": "Na maioria dos casos, sim, quando a renda é mais alta ou vem de várias fontes. Mas a resposta depende do faturamento, das despesas e de onde você atende. Fazemos a simulação comparando pessoa física e jurídica antes de qualquer decisão."
+    },
+    {
+      "pergunta": "O que é equiparação hospitalar?",
+      "resposta": "É a possibilidade de clínicas que prestam serviços hospitalares, como procedimentos e exames, usarem percentuais de presunção menores no Lucro Presumido: 8% para o IRPJ e 12% para a CSLL, em vez de 32%. Exige sociedade empresária e atendimento às normas da Anvisa. Avaliamos se a sua clínica se enquadra."
+    },
+    {
+      "pergunta": "Vocês atendem profissionais que trabalham como pessoa física?",
+      "resposta": "Sim. Cuidamos do carnê-leão, do livro-caixa e da declaração de imposto de renda de quem atende como autônomo."
+    },
+    {
+      "pergunta": "Atendo por vários convênios. Como fica a emissão de notas?",
+      "resposta": "Organizamos a emissão por operadora, conferimos glosas e retenções e conciliamos os recebimentos com as notas emitidas."
+    }
+  ]
+}

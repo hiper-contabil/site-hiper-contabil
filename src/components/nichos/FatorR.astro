@@ -1,0 +1,12 @@
+---
+import CalculadoraFatorR from '@/components/ilhas/FatorR';
+import Chamada from '@/components/ui/Chamada.astro';
+---
+<section class="secao fr-sec" id="fator-r"><div class="wrap fr-grade">
+  <div>
+    <Chamada chamada="Calculadora do Fator R" titulo="Sua empresa pode pagar pelo Anexo III do Simples?" />
+    <p class="texto-apoio">Quando a folha de pagamento, incluindo o pró-labore e os encargos, chega a 28% do faturamento dos últimos 12 meses, várias atividades de serviço saem do Anexo V (a partir de 15,5%) e passam para o Anexo III (a partir de 6%).</p>
+    <p class="nota" style="margin-top:14px">Cálculo simplificado para orientação. A análise completa considera a atividade, os CNAEs e o histórico da empresa.</p>
+  </div>
+  <CalculadoraFatorR client:idle />
+</div></section>

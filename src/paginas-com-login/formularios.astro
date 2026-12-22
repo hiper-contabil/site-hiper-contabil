@@ -1,0 +1,13 @@
+---
+import PortalEmpregador from '@/components/ilhas/portal/PortalEmpregador';
+import HeroSimples from '@/components/secoes/HeroSimples.astro';
+import Site from '@/layouts/Site.astro';
+import estilo from '@/styles/portal.css?url';
+---
+<Site estilo={estilo} titulo="Ficha de admissão online" descricao="Preencha a ficha de admissão online, salve em etapas e acompanhe a análise da equipe da Hiper Contábil.">
+  <HeroSimples trilha="Ficha de admissão" titulo="Ficha de admissão online" texto="Preencha online, salve em etapas e acompanhe a análise da equipe. Envie com pelo menos 2 dias úteis de antecedência do início das atividades." />
+  <section class="secao" style="padding-top:24px"><div class="wrap" id="portal">
+    <PortalEmpregador client:only="react"><p class="nota" role="status" slot="fallback">Carregando…</p></PortalEmpregador>
+    <noscript><p>Ative o JavaScript para usar o portal ou <a href="/modelos/ficha-admissao-funcionario.docx">baixe a ficha em Word</a>.</p></noscript>
+  </div></section>
+</Site>

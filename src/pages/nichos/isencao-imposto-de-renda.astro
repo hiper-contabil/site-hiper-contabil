@@ -1,0 +1,99 @@
+---
+import SimuladorIR from '@/components/ilhas/SimuladorIR';
+import ChamadaFinal from '@/components/secoes/ChamadaFinal.astro';
+import Hero from '@/components/secoes/Hero.astro';
+import OutrosSegmentos from '@/components/secoes/OutrosSegmentos.astro';
+import PerguntasFrequentes from '@/components/secoes/PerguntasFrequentes.astro';
+import BotaoWhatsApp from '@/components/ui/BotaoWhatsApp.astro';
+import Cartao from '@/components/ui/Cartao.astro';
+import Chamada from '@/components/ui/Chamada.astro';
+import Foto from '@/components/ui/Foto.astro';
+import Icone from '@/components/ui/Icone.astro';
+import ListaCheck from '@/components/ui/ListaCheck.astro';
+import Passos from '@/components/ui/Passos.astro';
+import { doencas } from '@/data/doencas';
+import Site from '@/layouts/Site.astro';
+
+const MENSAGEM = 'Olá! Quero saber se tenho direito à isenção de IR por doença grave e à restituição.';
+
+const etapas = [
+  { titulo: 'Conversa inicial', texto: 'Entendemos sua situação e conferimos se a doença e o tipo de rendimento dão direito à isenção.' },
+  { titulo: 'Laudo e documentos', texto: 'Orientamos sobre o laudo médico e reunimos os documentos necessários.' },
+  { titulo: 'Pedido de isenção', texto: 'Solicitamos a isenção à fonte pagadora para que o IR deixe de ser descontado.' },
+  { titulo: 'Análise dos últimos 5 anos', texto: 'Calculamos o imposto pago desde o diagnóstico e verificamos o valor a recuperar.' },
+  { titulo: 'Restituição', texto: 'Retificamos as declarações e acompanhamos o pedido até a devolução.' },
+];
+const documentos = [
+  'Laudo médico com o diagnóstico, o CID e a data de início da doença',
+  'Documento de identidade e CPF',
+  'Carta de concessão da aposentadoria, pensão ou reforma',
+  'Informes de rendimentos dos últimos 5 anos',
+  'Declarações de Imposto de Renda dos últimos 5 anos, se houver',
+];
+const perguntas = [
+  { pergunta: 'Quem já terminou o tratamento perde a isenção?', resposta: 'Não necessariamente. O Superior Tribunal de Justiça entende que não é preciso demonstrar sintomas atuais nem a volta da doença para manter a isenção (Súmula 627 do STJ).' },
+  { pergunta: 'A isenção vale para quem ainda trabalha?', resposta: 'Não. A isenção alcança os rendimentos de aposentadoria, pensão e reforma, inclusive a complementação de previdência privada. Salários de quem continua na ativa seguem tributados normalmente.' },
+  { pergunta: 'Como é feita a restituição dos últimos 5 anos?', resposta: 'Com o direito reconhecido a partir da data do diagnóstico, as declarações dos anos anteriores são retificadas e o imposto pago a mais é devolvido pela Receita Federal, corrigido pela Selic. Analisamos cada ano antes de fazer o pedido.' },
+  { pergunta: 'Preciso de laudo de médico do serviço público?', resposta: 'No pedido administrativo, a regra exige laudo emitido por serviço médico oficial. Na Justiça, o laudo oficial pode ser dispensado quando a doença é comprovada por outros meios (Súmula 598 do STJ). Orientamos sobre o melhor caminho para o seu caso.' },
+  { pergunta: 'Quanto tempo leva para receber?', resposta: 'Depende da fonte pagadora e do processamento da Receita Federal. A isenção na fonte costuma ser aplicada após a análise do pedido, e a restituição segue os lotes da Receita.' },
+];
+---
+<Site titulo="Isenção de IR por Doença Grave" descricao="Aposentados e pensionistas com doença grave podem ter isenção do Imposto de Renda e restituição dos últimos 5 anos. A Hiper Contábil solicita a isenção e analisa a recuperação.">
+  <Hero trilha={['Soluções', 'Isenção de IR']} selo="Recuperação de créditos" titulo="Isenção de Imposto de Renda por doença grave"
+    texto="Aposentados, pensionistas e militares reformados com doença grave prevista em lei têm direito à isenção do IR sobre esses rendimentos. Solicitamos a isenção e analisamos a recuperação do imposto pago nos últimos 5 anos.">
+    <BotaoWhatsApp mensagem={MENSAGEM}>Verificar meu direito</BotaoWhatsApp><a class="btn btn-ouro" href="#simulador"><Icone nome="calculadora" />Simular restituição</a>
+    <Foto slot="midia" arquivo="isencao-imposto-de-renda.jpg" alt="Casal de aposentados sorrindo" prioridade />
+  </Hero>
+
+  <section class="secao simulador-sec" id="simulador"><div class="wrap sim-grade">
+    <div class="sim-intro">
+      <span class="eyebrow">Simulador de restituição</span>
+      <h2>Quanto você pode receber de volta?</h2>
+      <p>Informe os dados do seu benefício e veja uma estimativa do Imposto de Renda que pode ser recuperado dos últimos 5 anos, e de quanto deixará de ser descontado por ano.</p>
+      <ListaCheck itens={['Leva cerca de 1 minuto', 'Não pedimos laudos, exames nem documentos nesta etapa', 'Um especialista da Hiper analisa o seu caso sem compromisso']} />
+      <p class="nota">A simulação é uma estimativa com base na tabela do IR e nas informações informadas. O valor real depende dos descontos efetivamente feitos e da análise dos documentos.</p>
+      <details class="sim-metodo"><summary>Como calculamos a estimativa</summary><p>Consideramos o início do benefício, o ano do diagnóstico e no máximo 60 meses, até o mês anterior. Como pedimos apenas os anos, o cálculo supõe janeiro como início. Incluímos um 13º para cada dezembro do período.</p><p>Se você informar o IR descontado, usamos esse valor em todos os meses. Se deixar em branco, usamos a tabela de referência de maio/2025, com desconto simplificado e a sua condição atual de idade, e a redução aplicável a partir de 2026. O cálculo não reconstitui todas as tabelas antigas, não inclui a Selic nem desconta valores que você já tenha recebido de volta.</p></details>
+    </div>
+    <SimuladorIR client:load />
+  </div></section>
+
+  <section class="secao papel" style="padding-block:48px"><div class="wrap">
+    <div class="grade g3">
+      <Cartao icone="pessoaCheck" titulo="Aposentados" texto="Pelo INSS, por regime próprio de servidor público ou por previdência complementar." />
+      <Cartao icone="pessoas" titulo="Pensionistas" texto="Quem recebe pensão e tem uma das doenças previstas em lei." />
+      <Cartao icone="escudo" titulo="Militares reformados" texto="Proventos de reforma também estão incluídos na isenção." />
+    </div>
+  </div></section>
+
+  <section class="secao"><div class="wrap ir-bloco">
+    <div>
+      <Chamada chamada="Quem tem direito" titulo="A lista de doenças é definida em lei" />
+      <p class="texto-apoio">A isenção vale para quem recebe aposentadoria, pensão ou reforma e tem uma das doenças ao lado, mesmo que tenha sido diagnosticada depois da aposentadoria. Não há limite de valor para a isenção.</p>
+      <ListaCheck itens={['Não é preciso estar com sintomas no momento do pedido', 'A isenção começa na data do diagnóstico indicada no laudo', 'O imposto pago desde então pode ser recuperado, respeitado o prazo de 5 anos']} />
+    </div>
+    <aside class="doencas">
+      <h3>Doenças previstas em lei</h3>
+      <ul class="chips">{doencas.map(d => <li>{d}</li>)}</ul>
+      <p class="base-legal">Lei 7.713/1988, art. 6º, inciso XIV, com redação da Lei 11.052/2004</p>
+    </aside>
+  </div></section>
+
+  <section class="secao menta" id="como-funciona"><div class="wrap ir-bloco">
+    <div>
+      <Chamada chamada="Como trabalhamos" titulo="Do primeiro contato à restituição" />
+      <Passos itens={etapas} />
+    </div>
+    <aside class="doencas">
+      <h3>Documentos para começar</h3>
+      <ListaCheck itens={documentos} />
+      <BotaoWhatsApp mensagem={MENSAGEM}>Enviar meus documentos</BotaoWhatsApp>
+      <p class="nota">Também temos um <a href="/modelos">modelo de requerimento de isenção</a> para download.</p>
+    </aside>
+  </div></section>
+
+  <PerguntasFrequentes titulo="Dúvidas sobre a isenção" itens={perguntas}>
+    <p class="nota" style="margin-top:24px;max-width:860px">As informações desta página têm caráter orientativo. Cada caso é analisado individualmente, e a isenção e a restituição dependem da documentação apresentada e do reconhecimento pela fonte pagadora e pela Receita Federal.</p>
+  </PerguntasFrequentes>
+  <ChamadaFinal titulo="Você ou alguém da sua família pode ter direito?" texto="Envie uma mensagem e analisamos o caso com atenção e sigilo." mensagem={MENSAGEM} />
+  <OutrosSegmentos atual="isencao-imposto-de-renda" />
+</Site>

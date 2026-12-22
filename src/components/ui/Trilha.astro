@@ -1,0 +1,6 @@
+---
+// Caminho até a página. O "Início" entra sozinho.
+interface Props { itens: string[] }
+const { itens } = Astro.props;
+---
+<nav class="trilha" aria-label="Trilha"><a href="/">Início</a>{itens.map(item => <><span>/</span><span>{item}</span></>)}</nav>

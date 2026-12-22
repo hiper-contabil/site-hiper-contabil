@@ -1,0 +1,8 @@
+---
+// Faixa verde do fim da página, com o botão do WhatsApp.
+import BotaoWhatsApp from '@/components/ui/BotaoWhatsApp.astro';
+interface Props { titulo: string; texto: string; mensagem: string }
+const { titulo, texto, mensagem } = Astro.props;
+---
+<section class="cta-banda"><div class="wrap"><div><h2>{titulo}</h2><p>{texto}</p></div>
+<BotaoWhatsApp mensagem={mensagem} class="btn btn-claro" /></div></section>

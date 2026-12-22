@@ -6,10 +6,8 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https:; frame-src https://www.google.com https://maps.google.com https://www.youtube-nocookie.com https://www.instagram.com; connect-src 'self' https://formsubmit.co https://cloudflareinsights.com; form-action 'self' https://formsubmit.co; frame-ancestors 'self'; base-uri 'self'; object-src 'none'
 /assets/img/*
   Cache-Control: public, max-age=604800
-/assets/css/*
-  Cache-Control: public, max-age=300
-/assets/js/*
-  Cache-Control: public, max-age=300
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
 /modelos/*
   Content-Disposition: attachment
 /admin

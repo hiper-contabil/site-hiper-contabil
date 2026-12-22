@@ -1,0 +1,81 @@
+{
+  "descricao": "Para salões, barbearias, clínicas de estética e profissionais da beleza. Implantamos a Lei do Salão-Parceiro para reduzir impostos e encargos com segurança jurídica.",
+  "selo": "Especialistas em Salão-Parceiro",
+  "titulo": "Contabilidade para salões de beleza, com o Salão-Parceiro feito do jeito certo",
+  "texto": "Para salões, barbearias, clínicas de estética e profissionais da beleza. Implantamos a Lei do Salão-Parceiro para reduzir impostos e encargos com segurança jurídica.",
+  "mensagemWhatsApp": "Olá! Tenho um negócio na área da beleza e quero falar com a Hiper.",
+  "foto": {
+    "arquivo": "beleza.jpg",
+    "alt": "Cabeleireira atendendo cliente no salão"
+  },
+  "salaoParceiro": true,
+  "publico": [
+    "Salões de beleza",
+    "Barbearias",
+    "Clínicas de estética",
+    "Esmalterias",
+    "Spas",
+    "Maquiadores",
+    "Profissionais-parceiros"
+  ],
+  "servicos": [
+    {
+      "icone": "documentoCheck",
+      "titulo": "Salão-Parceiro",
+      "texto": "Contratos de parceria conforme a Lei 13.352/2016, com a separação correta da cota do salão e do profissional."
+    },
+    {
+      "icone": "pessoaCheck",
+      "titulo": "Formalização de profissionais",
+      "texto": "Abertura de MEI ou empresa para cabeleireiros, manicures, esteticistas e barbeiros."
+    },
+    {
+      "icone": "recibo",
+      "titulo": "Notas e impostos",
+      "texto": "Emissão de notas, apuração do Simples Nacional e controle das receitas de serviços e de produtos."
+    },
+    {
+      "icone": "pessoas",
+      "titulo": "Equipe e folha",
+      "texto": "Registro de funcionários, comissões e eSocial."
+    },
+    {
+      "icone": "escudo",
+      "titulo": "Licenças",
+      "texto": "Alvará, licença sanitária e regularização para clínicas de estética."
+    },
+    {
+      "icone": "grafico",
+      "titulo": "Controle financeiro",
+      "texto": "Fluxo de caixa, precificação de serviços e indicadores do negócio."
+    }
+  ],
+  "pontosDeAtencao": [
+    {
+      "titulo": "Lei do Salão-Parceiro",
+      "texto": "Sem contrato formalizado e notas corretas, a parceria pode ser caracterizada como vínculo de emprego."
+    },
+    {
+      "titulo": "Serviços e produtos",
+      "texto": "Serviços e venda de produtos são tributados de formas diferentes no Simples Nacional."
+    },
+    {
+      "titulo": "Clínicas de estética",
+      "texto": "Alguns procedimentos exigem responsável técnico e licença sanitária específica."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "O que é a Lei do Salão-Parceiro?",
+      "resposta": "Permite que o salão firme contratos de parceria com profissionais, que recebem uma cota-parte de cada serviço. Bem aplicada, reduz custos e dá segurança jurídica às duas partes."
+    },
+    {
+      "pergunta": "Meu salão paga imposto sobre a cota do parceiro?",
+      "resposta": "Não, desde que o contrato e as notas estejam corretos. Pela Lei do Salão-Parceiro, a cota-parte repassada ao profissional não entra na receita bruta do salão."
+    },
+    {
+      "pergunta": "O profissional-parceiro precisa ter CNPJ?",
+      "resposta": "Sim. Ele pode atuar como MEI, microempresa ou empresa de pequeno porte. Ajudamos a escolher e abrir o formato certo."
+    }
+  ]
+}

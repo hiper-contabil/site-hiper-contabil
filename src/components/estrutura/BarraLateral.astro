@@ -1,0 +1,48 @@
+---
+// Barra de ícones que aparece ao rolar a página (telas largas). Na página inicial os links
+// levam às seções da própria página, na mesma ordem em que elas aparecem.
+import Icone from '@/components/ui/Icone.astro';
+import { contato, externo, linkWhatsApp, mapas, PORTAL_CLIENTE, redes } from '@/data/contato';
+import type { NomeIcone } from '@/lib/tipos-icone';
+import { LINK_FICHA } from '@/lib/versao';
+
+const casa = /^\/(index(\.html)?)?$/.test(Astro.url.pathname);
+type Item = { href: string; icone: NomeIcone; rotulo: string; aria?: string; fora?: boolean };
+
+const menu: Item[] = [
+  { href: casa ? '#isencao-ir' : '/nichos/isencao-imposto-de-renda', icone: 'porcentagemSelo', rotulo: 'Isenção de IR' },
+  { href: casa ? '#servicos' : '/#servicos', icone: 'servicos', rotulo: 'Soluções' },
+  { href: casa ? '#saude' : '/nichos/saude', icone: 'saude', rotulo: 'Especialistas em saúde' },
+  { href: casa ? '#empresa' : '/a-hiper', icone: 'empresa', rotulo: 'A Hiper' },
+  { href: casa ? '#videos' : '/videos', icone: 'video', rotulo: 'Mídias' },
+  { href: casa ? '#blog-destaque-sec' : '/blog', icone: 'jornal', rotulo: 'Blog' },
+  { href: casa ? '#contato' : '/contato', icone: 'email', rotulo: 'Contato' },
+];
+// contatos e redes na mesma ordem da faixa do topo do site
+const grupos: Item[][] = [
+  [
+    { href: linkWhatsApp(), icone: 'whatsapp', rotulo: contato.telefone, aria: `WhatsApp: ${contato.telefone}`, fora: true },
+    { href: '/trabalhe-conosco', icone: 'maleta', rotulo: 'Trabalhe conosco' },
+    { href: LINK_FICHA, icone: 'ficha', rotulo: 'Ficha de admissão' },
+    { href: PORTAL_CLIENTE, icone: 'cliente', rotulo: 'Portal do Cliente', fora: true },
+  ],
+  [
+    { href: redes.instagram, icone: 'instagram', rotulo: 'Instagram', fora: true },
+    { href: redes.facebook, icone: 'facebook', rotulo: 'Facebook', fora: true },
+    { href: redes.youtube, icone: 'youtube', rotulo: 'YouTube', fora: true },
+  ],
+  [
+    { href: mapas.google, icone: 'pino', rotulo: 'Google Maps', aria: 'Abrir endereço no Google Maps', fora: true },
+    { href: mapas.waze, icone: 'waze', rotulo: 'Waze', aria: 'Abrir endereço no Waze', fora: true },
+  ],
+];
+const atributos = (i: Item) => ({ href: i.href, title: i.rotulo, 'aria-label': i.aria, ...(i.fora ? externo : {}) });
+---
+<aside class="barra-lateral" aria-label="Navegação lateral da Hiper"><div class="bl-conteudo">
+  <a class="bl-marca" href="/" title="Hiper Contábil — início"><span class="bl-avatar"><img src="/favicon.svg" alt=""></span><span>Hiper Contábil</span></a>
+  <button type="button" class="bl-fixar" aria-pressed="false" title="Fixar menu aberto"><Icone nome="fixar" class="ico-fixar" /><Icone nome="soltar" class="ico-soltar" /><span>Fixar menu aberto</span></button>
+  <nav class="bl-grupo bl-menu" aria-label="Menu lateral">{menu.map(i => <a {...atributos(i)}><Icone nome={i.icone} /><span>{i.rotulo}</span></a>)}</nav>
+  {grupos.map(itens => <div class="bl-grupo">{itens.map(i => <a {...atributos(i)}><Icone nome={i.icone} /><span>{i.rotulo}</span></a>)}</div>)}
+  <a class="bl-topo" href={casa ? '#' : '/'} title={casa ? 'Voltar ao topo' : 'Página inicial'}><Icone nome="setaCima" /><span>{casa ? 'Voltar ao topo' : 'Página inicial'}</span></a>
+</div></aside>
+<script>import '@/scripts/barra-lateral';</script>

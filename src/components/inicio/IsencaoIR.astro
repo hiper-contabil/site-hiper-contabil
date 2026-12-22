@@ -1,0 +1,29 @@
+---
+// Destaque da isenção de IR, com convite para o simulador.
+import Icone from '@/components/ui/Icone.astro';
+import Passos from '@/components/ui/Passos.astro';
+import { externo, linkWhatsApp } from '@/data/contato';
+import { doencas } from '@/data/doencas';
+
+const passos = [
+  { titulo: 'Analisamos o seu caso', texto: 'Laudo médico, rendimentos e declarações dos últimos anos.' },
+  { titulo: 'Solicitamos a isenção', texto: 'Pedido à fonte pagadora: INSS, regime próprio ou previdência privada.' },
+  { titulo: 'Buscamos a restituição', texto: 'Devolução do IR pago nos últimos 5 anos, com correção pela Selic.' },
+];
+---
+<section class="ir-destaque" id="isencao-ir"><div class="wrap">
+  <div class="ir-texto">
+    <span class="eyebrow">Isenção de Imposto de Renda</span>
+    <h2>Aposentado ou pensionista com doença grave? O IR pode ser isento, e o que já foi pago, devolvido.</h2>
+    <p>A lei garante isenção do Imposto de Renda sobre aposentadoria, pensão e reforma para quem tem uma das doenças previstas em lei. Cuidamos do pedido de isenção e analisamos a recuperação do imposto pago nos últimos 5 anos.</p>
+    <Passos itens={passos} class="claros" />
+  </div>
+  <div class="ir-sim-teaser">
+    <span class="mini-rot">Simulador gratuito</span>
+    <h3>Quanto você pode receber de volta?</h3>
+    <p>Responda 4 perguntas sobre o seu benefício e veja uma estimativa da restituição dos últimos 5 anos.</p>
+    <a class="btn btn-ouro" href="/nichos/isencao-imposto-de-renda#simulador"><Icone nome="calculadora" />Simular minha restituição</a>
+    <a class="link-claro" href={linkWhatsApp('Olá! Quero saber se tenho direito à isenção de IR por doença grave.')} {...externo}>Prefere conversar? Fale no WhatsApp</a>
+    <div class="ir-doencas"><span class="mini-rot">Doenças previstas em lei</span><ul class="chips escuros">{doencas.map(d => <li>{d}</li>)}</ul><p class="base-legal">Lei 7.713/1988, art. 6º, inciso XIV</p></div>
+  </div>
+</div></section>

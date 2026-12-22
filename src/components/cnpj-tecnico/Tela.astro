@@ -1,0 +1,7 @@
+---
+// Imagem de uma tela da Receita: public/assets/img/cnpj-tecnico/passo-NN.png
+interface Props { numero: number; alt: string; largura: number; altura: number; legenda: string; prioridade?: boolean; class?: string }
+const { numero, alt, largura, altura, legenda, prioridade = false, class: classe } = Astro.props;
+const arquivo = `/assets/img/cnpj-tecnico/passo-${String(numero).padStart(2, '0')}.png`;
+---
+<figure class={classe}><img src={arquivo} alt={alt} width={largura} height={altura} loading={prioridade ? 'eager' : 'lazy'} decoding="async"><figcaption>{legenda}</figcaption></figure>

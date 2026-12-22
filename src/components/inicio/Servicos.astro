@@ -1,0 +1,21 @@
+---
+import Cabeca from '@/components/ui/Cabeca.astro';
+import Cartao from '@/components/ui/Cartao.astro';
+import type { NomeIcone } from '@/lib/tipos-icone';
+
+const servicos: { icone: NomeIcone; titulo: string; texto: string }[] = [
+  { icone: 'livro', titulo: 'Contabilidade', texto: 'Escrituração, balanços, demonstrações e relatórios gerenciais para decisões seguras.' },
+  { icone: 'calculadora', titulo: 'Fiscal e tributário', texto: 'Apuração de tributos, obrigações acessórias e planejamento para pagar o imposto certo.' },
+  { icone: 'pessoaCheck', titulo: 'Departamento pessoal', texto: 'Folha de pagamento, admissões, férias, rescisões, pró-labore e eSocial.' },
+  { icone: 'documentoCheck', titulo: 'Legalização de empresas', texto: 'Abertura, alterações contratuais, baixa, alvarás e licenças.' },
+  { icone: 'carteira', titulo: 'BPO financeiro', texto: 'Contas a pagar e a receber, conciliação bancária e fluxo de caixa.' },
+  { icone: 'atualizar', titulo: 'Recuperação de impostos', texto: 'Revisão dos últimos 5 anos para identificar tributos pagos a mais e pedir a devolução.' },
+  { icone: 'busca', titulo: 'Auditoria contábil e de eventos', texto: 'Verificação independente de contas, processos e prestações de contas de eventos.' },
+  { icone: 'tendencia', titulo: 'Assessoria empresarial', texto: 'Acompanhamento consultivo para crescer com organização e segurança.' },
+  { icone: 'documento', titulo: 'Imposto de Renda Pessoa Física', texto: 'Declaração anual, carnê-leão, ganho de capital e regularização de pendências.' },
+];
+---
+<section class="secao" id="servicos"><div class="wrap">
+  <Cabeca chamada="Soluções completas" titulo="Tudo o que a sua empresa precisa, em um só lugar">Da abertura do CNPJ ao planejamento tributário, cuidamos de cada etapa com uma equipe dedicada.</Cabeca>
+  <div class="grade g3">{servicos.map(s => <Cartao {...s} />)}</div>
+</div></section>

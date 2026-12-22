@@ -1,0 +1,18 @@
+---
+import Cartao from '@/components/ui/Cartao.astro';
+import Chamada from '@/components/ui/Chamada.astro';
+import Icone from '@/components/ui/Icone.astro';
+import Retrato from '@/components/secoes/Retrato.astro';
+---
+<section class="secao" id="empresa"><div class="wrap dividido">
+  <div>
+    <Chamada chamada="Quem está à frente" titulo="Atendimento acompanhado de perto pelo sócio-proprietário" />
+    <p class="texto-apoio">A Hiper é conduzida por Erley Crevelin Valentim, contador e sócio-proprietário, que acompanha de perto o atendimento e as decisões importantes de cada cliente. Ao lado dele, uma equipe que participa de cursos, eventos e atualizações constantes, porque a legislação muda o tempo todo e a Reforma Tributária já começou.</p>
+    <div class="grade g2" style="margin-top:26px">
+      <Cartao icone="formatura" titulo="Qualificação contínua" texto="Formação permanente da equipe em tributação, departamento pessoal e gestão." />
+      <Cartao icone="pessoas" titulo="Especialistas por segmento" texto="Saúde, terceiro setor, construção, holdings e muito mais." />
+    </div>
+    <div class="acoes" style="margin-top:22px"><a class="btn btn-contorno" href="/a-hiper">Conheça a Hiper</a><a class="btn btn-contorno" href="/trabalhe-conosco"><Icone nome="maleta" />Trabalhe conosco</a></div>
+  </div>
+  <Retrato />
+</div></section>

@@ -1,0 +1,18 @@
+---
+// Modelo das páginas do blog. As publicações entram nas marcas <!--CATEGORIAS--> e <!--POSTS-->, e cada
+// publicação troca o trecho entre <!--CONTEUDO--> (worker/paginas.js). Não mude as marcas nem o id "blog-vazio".
+import HeroSimples from '@/components/secoes/HeroSimples.astro';
+import Site from '@/layouts/Site.astro';
+---
+<Site titulo="Blog e comunicados" descricao="Notícias, comunicados e orientações da Hiper Contábil para você e sua empresa." modelo>
+<Fragment set:html="<!--CONTEUDO-->" />
+<HeroSimples trilha="Blog" titulo="Blog e comunicados" texto="Notícias, comunicados e orientações da Hiper para você e sua empresa." />
+<section class="secao" style="padding-top:24px"><div class="wrap">
+  <div class="busca"><label class="sr-only" for="blog-busca">Buscar publicação</label><input id="blog-busca" type="search" placeholder="Buscar publicação"></div>
+  <div class="filtros" id="blog-filtros" role="group" aria-label="Filtrar por categoria" set:html="<!--CATEGORIAS--><!--/CATEGORIAS-->" />
+  <div class="grade g3" id="blog-lista" set:html="<!--POSTS--><!--/POSTS-->" />
+  <p class="nota" id="blog-vazio" hidden>Nenhuma publicação encontrada.</p>
+</div></section>
+<Fragment set:html="<!--/CONTEUDO-->" />
+<script>import '@/scripts/busca-blog';</script>
+</Site>

@@ -14,6 +14,10 @@ reforma-clientes*.json
 # Site original guardado só neste computador
 _backup/
 
+# Gerados pelo Astro (npm run dev e npm run build)
+dist/
+.astro/
+
 # Gerados por npm run estatico e pacotes para envio
 estatico/
 *.zip

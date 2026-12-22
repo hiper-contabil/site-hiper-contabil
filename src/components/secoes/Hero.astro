@@ -1,0 +1,17 @@
+---
+// Topo de página com texto de um lado e imagem do outro.
+// Slots: padrão (botões) e "midia" (foto ou ícone).
+import Trilha from '@/components/ui/Trilha.astro';
+interface Props { trilha?: string[]; selo?: string; titulo: string; texto: string }
+const { trilha, selo, titulo, texto } = Astro.props;
+---
+<section class="nicho-hero"><div class="wrap">
+  <div>
+    {trilha && <Trilha itens={trilha} />}
+    {selo && <span class="selo">{selo}</span>}
+    <h1>{titulo}</h1>
+    <p class="lead">{texto}</p>
+    {Astro.slots.has('default') && <div class="acoes"><slot /></div>}
+  </div>
+  <slot name="midia" />
+</div></section>

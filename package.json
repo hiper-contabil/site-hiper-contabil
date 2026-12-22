@@ -1,18 +1,30 @@
 {
   "name": "site-hiper-contabil",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node --disable-warning=ExperimentalWarning scripts/servidor.mjs",
-    "test": "node --disable-warning=ExperimentalWarning --test scripts/testes.mjs",
+    "dev": "node --disable-warning=ExperimentalWarning node_modules/astro/bin/astro.mjs dev",
+    "build": "node node_modules/astro/bin/astro.mjs build",
+    "check": "node node_modules/astro/bin/astro.mjs check",
+    "test": "npm run build && node --disable-warning=ExperimentalWarning --test scripts/testes.mjs",
     "estatico": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs",
     "estatico:ver": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs --ver",
     "estatico:zip": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs --zip",
     "publicar": "npm run estatico && npx wrangler pages deploy estatico --project-name hipercontabil --branch main",
     "capas": "node --disable-warning=ExperimentalWarning scripts/capas.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/react": "^7.1.11",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3"
   }
 }

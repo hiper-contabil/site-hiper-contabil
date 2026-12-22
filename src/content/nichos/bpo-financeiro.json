@@ -1,0 +1,77 @@
+{
+  "descricao": "Assumimos o dia a dia financeiro da sua empresa, de contas a pagar à conciliação bancária, e entregamos relatórios para você decidir com segurança.",
+  "titulo": "BPO Financeiro: a rotina financeira da sua empresa com especialistas",
+  "texto": "Assumimos o dia a dia financeiro da sua empresa, de contas a pagar à conciliação bancária, e entregamos relatórios para você decidir com segurança.",
+  "mensagemWhatsApp": "Olá! Quero saber mais sobre o BPO Financeiro da Hiper.",
+  "foto": {
+    "arquivo": "bpo-financeiro.jpg",
+    "alt": "Profissional analisando relatórios financeiros"
+  },
+  "publico": [
+    "Clínicas e consultórios",
+    "Pequenas e médias empresas",
+    "Entidades e associações",
+    "Holdings",
+    "Empresas sem setor financeiro"
+  ],
+  "servicos": [
+    {
+      "icone": "carteira",
+      "titulo": "Contas a pagar e a receber",
+      "texto": "Agendamento de pagamentos, cobrança e emissão de boletos."
+    },
+    {
+      "icone": "circuloCheck",
+      "titulo": "Conciliação bancária",
+      "texto": "Todas as movimentações conferidas com extratos e documentos."
+    },
+    {
+      "icone": "tendencia",
+      "titulo": "Fluxo de caixa",
+      "texto": "Projeção de entradas e saídas para evitar surpresas."
+    },
+    {
+      "icone": "grafico",
+      "titulo": "Relatórios gerenciais",
+      "texto": "DRE gerencial, indicadores e comparação mês a mês."
+    },
+    {
+      "icone": "recibo",
+      "titulo": "Emissão de notas",
+      "texto": "Faturamento organizado e integrado à contabilidade."
+    },
+    {
+      "icone": "cadeado",
+      "titulo": "Portal do cliente",
+      "texto": "Acompanhamento on-line pelo portal Nibo, com documentos e relatórios em um só lugar."
+    }
+  ],
+  "pontosDeAtencao": [
+    {
+      "titulo": "Contas separadas",
+      "texto": "Misturar contas pessoais e da empresa distorce resultados e gera risco fiscal."
+    },
+    {
+      "titulo": "Integração com a contabilidade",
+      "texto": "Com o financeiro organizado, a contabilidade fica mais rápida e mais precisa."
+    },
+    {
+      "titulo": "Decisão com números",
+      "texto": "Conhecer margem, ponto de equilíbrio e caixa disponível muda a forma de decidir."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Preciso mudar de banco ou de sistema?",
+      "resposta": "Não. Trabalhamos com os bancos que a sua empresa já usa e organizamos tudo no portal do cliente."
+    },
+    {
+      "pergunta": "Quem aprova os pagamentos?",
+      "resposta": "Você. Preparamos e agendamos, e a aprovação final continua com a empresa."
+    },
+    {
+      "pergunta": "O BPO substitui o contador?",
+      "resposta": "Não, complementa. O BPO cuida da rotina financeira, e a contabilidade usa essas informações para apurar impostos e balanços."
+    }
+  ]
+}

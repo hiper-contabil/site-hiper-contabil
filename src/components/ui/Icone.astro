@@ -1,0 +1,7 @@
+---
+import * as icones from '@/lib/icones';
+import type { NomeIcone } from '@/lib/tipos-icone';
+interface Props { nome: NomeIcone; class?: string }
+const { nome, class: classe } = Astro.props;
+---
+<svg class:list={['ico', classe]} viewBox="0 0 24 24" aria-hidden="true" set:html={icones[nome]} />

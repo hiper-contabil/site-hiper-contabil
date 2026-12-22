@@ -1,0 +1,33 @@
+---
+import BlogDestaque from '@/components/ilhas/BlogDestaque';
+import Abertura from '@/components/inicio/Abertura.astro';
+import Diferenciais from '@/components/inicio/Diferenciais.astro';
+import IsencaoIR from '@/components/inicio/IsencaoIR.astro';
+import QuemConduz from '@/components/inicio/QuemConduz.astro';
+import Saude from '@/components/inicio/Saude.astro';
+import Servicos from '@/components/inicio/Servicos.astro';
+import Videos from '@/components/inicio/Videos.astro';
+import SecaoContato from '@/components/secoes/SecaoContato.astro';
+import { contato, redes, SITE } from '@/data/contato';
+import Site from '@/layouts/Site.astro';
+
+// dados do escritório para o Google
+const escritorio = {
+  '@context': 'https://schema.org', '@type': 'AccountingService',
+  name: 'Hiper Contábil', url: SITE, telephone: '+55 27 3223-5977', email: contato.email, image: `${SITE}/assets/img/logo-hiper.png`,
+  address: { '@type': 'PostalAddress', streetAddress: 'Rua Francisco Rubim, 269 - Loja 01', addressLocality: 'Vitória', addressRegion: 'ES', postalCode: '29050-680', addressCountry: 'BR' },
+  sameAs: Object.values(redes),
+};
+---
+<Site descricao="Contabilidade e assessoria em Vitória/ES há mais de 20 anos. Especialistas em saúde, com soluções para construção civil, terceiro setor, holdings, TI, beleza e Simples Nacional. Isenção de IR por doença grave.">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(escritorio)} />
+  <Abertura />
+  <Diferenciais />
+  <IsencaoIR />
+  <Servicos />
+  <Saude />
+  <QuemConduz />
+  <Videos />
+  <BlogDestaque client:idle />
+  <SecaoContato id="contato" class="secao papel" />
+</Site>

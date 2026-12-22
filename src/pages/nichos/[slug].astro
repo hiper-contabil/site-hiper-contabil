@@ -1,0 +1,52 @@
+---
+// Página de cada segmento. Os textos ficam em src/content/nichos/<slug>.json.
+import { getCollection } from 'astro:content';
+import FatorR from '@/components/nichos/FatorR.astro';
+import SalaoParceiro from '@/components/nichos/SalaoParceiro.astro';
+import ChamadaFinal from '@/components/secoes/ChamadaFinal.astro';
+import Hero from '@/components/secoes/Hero.astro';
+import OutrosSegmentos from '@/components/secoes/OutrosSegmentos.astro';
+import PerguntasFrequentes from '@/components/secoes/PerguntasFrequentes.astro';
+import BotaoWhatsApp from '@/components/ui/BotaoWhatsApp.astro';
+import Cabeca from '@/components/ui/Cabeca.astro';
+import Cartao from '@/components/ui/Cartao.astro';
+import Foto from '@/components/ui/Foto.astro';
+import { solucoes } from '@/data/solucoes';
+import Site from '@/layouts/Site.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('nichos')).map(({ id, data }) => ({ params: { slug: id }, props: { nicho: data } }));
+}
+const { slug } = Astro.params, { nicho } = Astro.props;
+const nome = solucoes.find(s => s.slug === slug)?.titulo;
+if (!nome) throw new Error(`Falta cadastrar o segmento "${slug}" em src/data/solucoes.ts.`);
+---
+<Site titulo={nome} descricao={nicho.descricao}>
+  <Hero trilha={['Soluções', nome]} selo={nicho.selo} titulo={nicho.titulo} texto={nicho.texto}>
+    <BotaoWhatsApp mensagem={nicho.mensagemWhatsApp} /><a class="btn btn-contorno" href="#como-ajudamos">Como ajudamos</a>
+    <Foto slot="midia" {...nicho.foto} prioridade />
+  </Hero>
+
+  {nicho.salaoParceiro && <SalaoParceiro />}
+
+  <section class="secao papel" style="padding-block:44px"><div class="wrap">
+    <Cabeca chamada="Para quem é" style="margin-bottom:20px" />
+    <ul class="publico">{nicho.publico.map(p => <li>{p}</li>)}</ul>
+  </div></section>
+
+  <section class="secao" id="como-ajudamos"><div class="wrap">
+    <Cabeca chamada="Como ajudamos" titulo="Soluções pensadas para o seu segmento" />
+    <div class="grade g3">{nicho.servicos.map(s => <Cartao {...s} />)}</div>
+  </div></section>
+
+  {nicho.fatorR && <FatorR />}
+
+  <section class="secao"><div class="wrap">
+    <Cabeca chamada="O que acompanhamos de perto" titulo="Pontos de atenção do setor" />
+    <div class="atencao">{nicho.pontosDeAtencao.map(p => <div><strong>{p.titulo}</strong><p>{p.texto}</p></div>)}</div>
+  </div></section>
+
+  <PerguntasFrequentes class="secao menta" titulo="Dúvidas comuns" itens={nicho.perguntas} />
+  <ChamadaFinal titulo="Vamos conversar sobre o seu negócio?" texto="Um especialista da Hiper responde pelo WhatsApp e indica os próximos passos." mensagem={nicho.mensagemWhatsApp} />
+  <OutrosSegmentos atual={slug} />
+</Site>

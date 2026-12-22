@@ -1,0 +1,31 @@
+---
+import HeroSimples from '@/components/secoes/HeroSimples.astro';
+import { contato } from '@/data/contato';
+import Site from '@/layouts/Site.astro';
+---
+<Site titulo="Política de privacidade" descricao="Como a Hiper Contábil trata os dados pessoais recebidos pelo site.">
+<HeroSimples trilha="Política de privacidade" titulo="Política de privacidade" texto="Como a Hiper Contábil trata os dados pessoais recebidos por este site." />
+<section class="secao" style="padding-top:24px"><div class="wrap"><div class="texto-legal">
+<p>Esta política explica quais dados pessoais este site recebe, para que são usados e como você pode exercer os direitos previstos na Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+<h2>Quem é responsável</h2>
+<p>Hiper Contábil, Rua Francisco Rubim, 269 – Loja 01, Bento Ferreira, Vitória – ES, CEP 29050-680. Contato sobre privacidade: <a href={`mailto:${contato.email}`}>{contato.email}</a> ou {contato.telefone}.</p>
+<h2>Que dados recebemos e para quê</h2>
+<ul>
+<li><strong>Simulador de restituição de IR:</strong> nome, WhatsApp, e-mail, cidade, dados do benefício e ano do diagnóstico, para apresentar a estimativa e entrar em contato sobre ela, com o seu consentimento. O ano do diagnóstico pode revelar uma informação de saúde; não pedimos o nome da doença, laudos ou exames.</li>
+<li><strong>Trabalhe conosco:</strong> dados de contato e currículo, para processos seletivos, com o seu consentimento.</li>
+<li><strong>Contato:</strong> a mensagem é montada no seu navegador e só é enviada quando você confirma no WhatsApp.</li>
+<li><strong>Portal do empregador:</strong> dados da empresa e do responsável, para liberar e proteger o acesso.</li>
+<li><strong>Ficha de admissão:</strong> dados do trabalhador e dos dependentes informados pela empresa, para o registro da admissão e o cumprimento de obrigações trabalhistas e previdenciárias. Alguns campos, como cor ou raça e deficiência, são dados sensíveis pedidos para essas obrigações.</li>
+</ul>
+<h2>Com quem compartilhamos</h2>
+<p>Usamos a Cloudflare para hospedar o site e o banco de dados e o FormSubmit para encaminhar por e-mail o simulador e os currículos. O WhatsApp, o Instagram, o YouTube, o Google (mapa e fontes) e o Waze podem receber dados técnicos de acesso quando o conteúdo deles é carregado ou aberto. Dados de admissão são transmitidos aos órgãos públicos quando a lei exige. Não vendemos dados pessoais.</p>
+<h2>Cookies</h2>
+<p>O site usa apenas os cookies necessários para manter a sessão de quem entra no portal do empregador ou na área restrita. Conteúdos de terceiros incorporados às páginas, como mapa e vídeos, podem usar cookies próprios.</p>
+<h2>Por quanto tempo guardamos</h2>
+<p>Guardamos os dados pelo tempo necessário às finalidades acima e aos prazos legais aplicáveis. Você pode pedir a exclusão dos dados tratados com base no seu consentimento.</p>
+<h2>Segurança</h2>
+<p>O acesso ao portal e à área restrita exige senha, que não é guardada em texto aberto. Cada empresa vê apenas as próprias fichas, e a equipe acessa somente as áreas autorizadas.</p>
+<h2>Seus direitos</h2>
+<p>Você pode pedir confirmação do tratamento, acesso, correção, portabilidade, eliminação, informação sobre compartilhamentos e revogação do consentimento pelo e-mail <a href={`mailto:${contato.email}`}>{contato.email}</a>. Trabalhadores cujos dados foram enviados pela empresa também podem procurar o empregador.</p>
+</div></div></section>
+</Site>

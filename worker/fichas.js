@@ -1,6 +1,6 @@
 // Portal do empregador e fichas de admissão.
 import { Erro, json, agora, texto, emailValido, novaSenha, conferirSenha, corpo, abrirSessao, lerSessao, fecharSessao, derrubarSessoes, conferirCsrf, limitar, limparLimite, ip, aleatorio, sha256, iguais, diaSP } from './util.js';
-import { fichaEmBranco, limparFicha, validarFicha, rotulos, validarCnpj, normalizarCnpj } from '../public/assets/js/ficha-esquema.mjs';
+import { fichaEmBranco, limparFicha, validarFicha, rotulos, validarCnpj, normalizarCnpj } from '../src/lib/ficha/esquema.ts';
 
 const publica = c => ({ cnpj: c.cnpj, company: c.company, name: c.name, email: c.email });
 

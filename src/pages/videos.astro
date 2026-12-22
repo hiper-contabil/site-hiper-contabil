@@ -1,0 +1,18 @@
+---
+import GaleriaVideos from '@/components/ilhas/videos/GaleriaVideos';
+import ChamadaFinal from '@/components/secoes/ChamadaFinal.astro';
+import HeroSimples from '@/components/secoes/HeroSimples.astro';
+import Icone from '@/components/ui/Icone.astro';
+import { externo, redes } from '@/data/contato';
+import Site from '@/layouts/Site.astro';
+---
+<Site titulo="Mídias" descricao="Vídeos da Hiper Contábil sobre contabilidade, impostos, isenção de IR, saúde e Reforma Tributária.">
+  <HeroSimples trilha="Mídias" titulo="Mídias da Hiper" texto="Dicas, novidades da legislação e bastidores do escritório. Os mesmos conteúdos que publicamos nas redes sociais, organizados por assunto.">
+    <a class="btn btn-contorno" href={redes.instagram} {...externo}><Icone nome="instagram" />Seguir no Instagram</a><a class="btn btn-contorno" href={redes.facebook} {...externo}><Icone nome="facebook" />Curtir no Facebook</a><a class="btn btn-contorno" href={redes.youtube} {...externo}><Icone nome="youtube" />Inscrever-se no YouTube</a>
+  </HeroSimples>
+  <section class="secao" style="padding-top:24px"><div class="wrap">
+    <GaleriaVideos client:load />
+    <noscript><p>Veja nossos vídeos no <a href={redes.instagram}>Instagram</a>.</p></noscript>
+  </div></section>
+  <ChamadaFinal titulo="Ficou com alguma dúvida sobre um vídeo?" texto="Mande sua pergunta pelo WhatsApp. Ela pode virar o próximo conteúdo." mensagem="Olá! Vi um vídeo no site da Hiper e tenho uma dúvida." />
+</Site>

@@ -1,0 +1,41 @@
+---
+// Calculadora da Reforma Tributária. A página só abre pelo endereço: nenhum link do site leva a ela.
+// Os dados dos clientes não passam por aqui: veja src/lib/calculadora/cadastro.ts e worker/calculadora.js.
+import AliquotaVigente from '@/components/ilhas/calculadora/AliquotaVigente';
+import Calculadora from '@/components/ilhas/calculadora/Calculadora';
+import Icone from '@/components/ui/Icone.astro';
+import Trilha from '@/components/ui/Trilha.astro';
+import { contato, externo, linkWhatsApp } from '@/data/contato';
+import Site from '@/layouts/Site.astro';
+import estilo from '@/styles/calculadora-reforma.css?url';
+---
+<Site estilo={estilo} titulo="Calculadora da Reforma Tributária para clientes" robots="noindex"
+  descricao="Empresas do Lucro Presumido e do Lucro Real: simule com o seu CNPJ de cliente Hiper ou sem se identificar e veja como fica o preço do seu serviço com a CBS e o IBS a partir de 2027.">
+<section class="secao simulador-sec rt-sec" id="calculadora"><div class="wrap sim-grade">
+  <div class="sim-intro">
+    <Trilha itens={['Calculadora Reforma Tributária']} />
+    <span class="eyebrow">Para clientes Hiper e para quem quer simular</span>
+    <h1 class="rt-titulo">Calculadora da Reforma Tributária</h1>
+    <p>Descubra quanto cobrar, quanto fica para você e como apresentar o seu preço com a chegada da CBS, que substitui o PIS e a COFINS, e do IBS a partir de 1º de janeiro de 2027.</p>
+    <ul class="lista-check">
+      <li><Icone nome="check" /><span><strong>Cliente Hiper:</strong> entre com o CNPJ e o código da sua empresa na Hiper (ele vai em toda a documentação que enviamos) e trazemos o ramo de atividade, a alíquota de ISS e a forma de tributação do nosso cadastro.</span></li>
+      <li><Icone nome="check" /><span><strong>Prefere não se identificar?</strong> Informe a tributação, a atividade e o ISS e simule do mesmo jeito, sendo cliente ou não.</span></li>
+      <li><Icone nome="check" /><span>Escolha a sua dúvida: quanto fica para você, quanto cobrar, como manter o que recebe hoje ou o que acontece se não mudar o preço.</span></li>
+      <li><Icone nome="check" /><span>Receba a etiqueta do seu preço: valor do serviço + impostos = total a cobrar do seu cliente.</span></li>
+    </ul>
+    <p class="nota"><strong>Comparamos os impostos sobre o consumo:</strong> PIS, COFINS e ISS até 31/12/2026 com CBS, IBS e ISS a partir de 01/01/2027. Válido para empresas do Lucro Presumido e do Lucro Real. O Simples Nacional tem regras próprias na reforma e não usa esta calculadora.</p>
+    <details class="sim-metodo"><summary>Como calculamos</summary>
+      <p><strong>Até 31/12/2026:</strong> o valor cobrado já tem dentro o PIS e a COFINS (3,65% no regime cumulativo ou 9,25% no não cumulativo do Lucro Real) e o ISS do seu município.</p>
+      <p><strong>A partir de 01/01/2027:</strong> o PIS e a COFINS deixam de existir e entram a CBS de <AliquotaVigente de="cbs" client:idle /> e o IBS de <AliquotaVigente de="ibs" client:idle /> (<AliquotaVigente de="total" client:idle /> no total), com a redução prevista para o seu ramo de atividade, calculados sobre o valor do serviço sem impostos. O ISS continua por dentro do preço do serviço, mas não entra na base da CBS e do IBS (LC 214/2025, art. 12, § 2º, V), e a CBS e o IBS não entram na base do ISS.</p>
+      <p>Comparamos somente os <strong>impostos sobre o consumo</strong>: PIS, COFINS e ISS de hoje com CBS, IBS e ISS a partir de 2027. "Fica para você" é o valor depois desses impostos. Simulação informativa: não considera créditos de PIS/COFINS, de CBS ou de IBS, retenções nem regras específicas do seu contrato.</p>
+    </details>
+    <aside class="rt-contato" aria-label="Fale com a Hiper">
+      <strong>Sua dúvida não está aqui?</strong>
+      <p>Se a calculadora não respondeu o que você precisa, fale com a gente. Recebemos a sua pergunta e preparamos a resposta para o seu caso, e ela pode virar uma nova opção nesta página.</p>
+      <a class="btn btn-wa" {...externo} href={linkWhatsApp('Olá! Usei a Calculadora da Reforma Tributária e tenho uma dúvida que ela não respondeu: ')}><Icone nome="balao" />Enviar minha dúvida pelo WhatsApp</a>
+      <small>Ou ligue {contato.telefone} · <a href={`mailto:${contato.email}`}>{contato.email}</a></small>
+    </aside>
+  </div>
+  <Calculadora client:load />
+</div></section>
+</Site>

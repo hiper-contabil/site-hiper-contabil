@@ -1,0 +1,78 @@
+{
+  "descricao": "Soluções contábeis, fiscais e trabalhistas para construtoras, incorporadoras, empreiteiras e prestadores de serviços de obra.",
+  "titulo": "Contabilidade para a construção civil",
+  "texto": "Soluções contábeis, fiscais e trabalhistas para construtoras, incorporadoras, empreiteiras e prestadores de serviços de obra.",
+  "mensagemWhatsApp": "Olá! Tenho uma empresa/obra na construção civil e quero falar com um especialista.",
+  "foto": {
+    "arquivo": "construcao-civil.jpg",
+    "alt": "Engenheiro com capacete na obra"
+  },
+  "publico": [
+    "Construtoras",
+    "Incorporadoras",
+    "Empreiteiras",
+    "Prestadores de serviços de obra",
+    "Engenheiros e arquitetos",
+    "Pessoa física com obra própria"
+  ],
+  "servicos": [
+    {
+      "icone": "documentoCheck",
+      "titulo": "Regularização de obras",
+      "texto": "Cadastro da obra no CNO e cálculo do INSS da obra pelo SERO, para emitir a CND e averbar a construção."
+    },
+    {
+      "icone": "recibo",
+      "titulo": "Retenções e cessão de mão de obra",
+      "texto": "Controle da retenção de 11% de INSS e das retenções de ISS e tributos federais nas notas de serviço."
+    },
+    {
+      "icone": "predio",
+      "titulo": "RET e incorporação",
+      "texto": "Avaliação do Regime Especial de Tributação para incorporações com patrimônio de afetação."
+    },
+    {
+      "icone": "pessoaCheck",
+      "titulo": "Folha de obra",
+      "texto": "Admissões, alocação de funcionários por obra, encargos e eSocial."
+    },
+    {
+      "icone": "grafico",
+      "titulo": "Custos por obra",
+      "texto": "Contabilidade por centro de custo para você conhecer o resultado de cada obra."
+    },
+    {
+      "icone": "calculadora",
+      "titulo": "Planejamento tributário",
+      "texto": "Escolha do regime mais vantajoso considerando contratos, medições e prazos de recebimento."
+    }
+  ],
+  "pontosDeAtencao": [
+    {
+      "titulo": "Documentação da obra",
+      "texto": "Sem a regularização no CNO e no SERO, a CND da obra não é emitida e o imóvel não pode ser averbado."
+    },
+    {
+      "titulo": "Contratos e medições",
+      "texto": "O faturamento acompanha as medições. Organizamos a emissão de notas e o reconhecimento das receitas."
+    },
+    {
+      "titulo": "Equipes em campo",
+      "texto": "Obras exigem atenção a horas extras, terceirizados, segurança do trabalho e eSocial."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Sou pessoa física e estou construindo. Preciso de contador?",
+      "resposta": "Para regularizar a obra e emitir a CND, é preciso cadastrar a obra no CNO e declarar a mão de obra utilizada. Cuidamos de todo o processo."
+    },
+    {
+      "pergunta": "O que é o RET?",
+      "resposta": "É um regime opcional para incorporações imobiliárias submetidas ao patrimônio de afetação, que unifica IRPJ, CSLL, PIS e Cofins em uma alíquota sobre a receita. Avaliamos se compensa no seu empreendimento."
+    },
+    {
+      "pergunta": "Como funciona a retenção de 11% do INSS?",
+      "resposta": "Na cessão de mão de obra e na empreitada, o contratante retém 11% do valor dos serviços da nota e recolhe em nome da contratada, que depois compensa esse valor. Controlamos as retenções para que sejam aproveitadas."
+    }
+  ]
+}
