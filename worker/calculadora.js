@@ -3,8 +3,9 @@
 // identificador vem para cá, e só o registro dele volta, ainda cifrado: o servidor nunca
 // recebe o CNPJ nem o código, e ninguém consegue baixar a lista de clientes.
 //
-// Os dados ficam em um arquivo JSON publicado junto com o site, sem banco de dados. Para
-// trocar os dados, troca-se o arquivo e publica-se de novo.
+// Os dados ficam em um arquivo JSON guardado no KV do Cloudflare (ligado ao projeto como
+// CALCULADORA_DADOS, na chave reforma-clientes.json): trocar os dados é trocar o valor dessa
+// chave, e publicar o site não mexe neles. Sem o KV, vale o arquivo publicado junto com o site.
 //
 // Este arquivo não importa nada de propósito: na versão estática ele é publicado sozinho,
 // como _worker.js (veja scripts/estatico.mjs).
@@ -64,15 +65,27 @@ export function defeito(p) {
   return null;
 }
 
+export const CHAVE = 'reforma-clientes.json';
+const GUARDAR = MIN; // cada servidor relê o KV no máximo uma vez por minuto (o plano gratuito tem limite de leituras)
+const lidos = new WeakMap(); // KV -> { t, ate }
+async function lerKv(kv) {
+  const agora = Date.now(), antes = lidos.get(kv);
+  if (antes && antes.ate > agora) return antes.t;
+  const t = await kv.get(CHAVE);
+  if (t) lidos.set(kv, { t, ate: agora + GUARDAR });
+  return t;
+}
+
 // env.CALCULADORA só existe no computador: lê o arquivo direto de .local/
 async function lerDados(req, env) {
   let t;
   if (env.CALCULADORA) t = env.CALCULADORA();
-  else {
+  else if (env.CALCULADORA_DADOS) t = await lerKv(env.CALCULADORA_DADOS);
+  if (!t && !env.CALCULADORA) {
     const r = await env.ASSETS.fetch(new Request(new URL(ARQUIVO, req.url)));
     t = r.ok ? await r.text() : null;
   }
-  if (!t) return { erro: 'Arquivo de dados não encontrado: o nome da pasta e do arquivo não podem mudar.' };
+  if (!t) return { erro: 'Arquivo de dados não encontrado. No KV, a chave precisa se chamar reforma-clientes.json; na pasta do site, o nome da pasta e do arquivo não podem mudar.' };
   let p; try { p = JSON.parse(t.replace(/^\uFEFF/, '')); } catch { return { erro: 'Arquivo de dados com erro de digitação: falta ou sobra vírgula, aspas ou chave.' }; }
   const d = defeito(p);
   return d ? { erro: `Arquivo de dados com problema: ${d}.` } : { pacote: p };

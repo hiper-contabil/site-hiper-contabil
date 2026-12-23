@@ -466,6 +466,41 @@ test('calculadora: aponta o que está errado no arquivo', async () => {
   for (const [ruim, msg] of [[{ versao: 1 }, /formato/], [{ cbs: '10,4' }, /cbs/], [{ ibs: '0,1' }, /ibs/], [{ versao: 3 }, /fora do formato/], [{ grupos: { SAUDE: { nome: 'Saúde', reducao: '60%' } } }, /SAUDE/], [{ itens: {} }, /nenhuma empresa/], [{ itens: { x: { i: 'AA', c: 'AA' } } }, /fora do formato/], [{ sal: '' }, /sal/]]) assert.match(defeito({ ...p, ...ruim }), msg);
 });
 
+test('deploy automático: monta só com o que está no repositório e lê os clientes do KV', async () => {
+  const { gerar } = await import('./estatico.mjs'), { criarAssets } = await import('./local.mjs'), { desatualizado, exportar, bancoDoRepositorio } = await import('./conteudo.mjs');
+  const { mkdtempSync, rmSync, existsSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { join } = await import('node:path');
+  const base = mkdtempSync(join(tmpdir(), 'hiper-ci-')), saida = join(base, 'estatico');
+  try {
+    const r = await gerar({ ci: true, saida, banco: join(base, 'nao-existe.sqlite'), clientes: join(base, 'nao-existe.json') });
+    assert.equal(r.pastaDados, null); assert.ok(r.videos > 0); assert.equal(r.capas, r.videos); assert.ok(r.posts > 0);
+    assert.ok(!existsSync(join(base, 'nao-existe.sqlite')));
+    assert.deepEqual(arquivos(saida, /reforma-clientes|dados-calculadora/), []); conferirCsp(saida);
+    assert.deepEqual(JSON.parse(readFileSync(join(saida, '_routes.json'), 'utf8')).include, ['/api/*']);
+    assert.ok(!/cdninstagram|fbcdn/.test(readFileSync(join(saida, 'assets/dados/conteudo.json'), 'utf8')));
+    // a função publicada, com o KV ligado, vazio e desligado
+    const fn = (await import('file:///' + join(saida, '_worker.js').replaceAll('\\', '/'))).default, pacote = await pacoteFicticio([[CNPJ1, '123', A1]]);
+    let guardado = JSON.stringify(pacote), leituras = 0;
+    const kv = () => ({ get: async k => { leituras++; return k === 'reforma-clientes.json' ? guardado : null; } }), ambiente = { ASSETS: criarAssets(saida), CALCULADORA_DADOS: kv() };
+    const pedir = async (env, o) => { const x = await fn.fetch(new Request('https://site.test/api/calculadora', o), env); return { s: x.status, d: await x.json() }; };
+    const [id] = Object.keys(pacote.itens), consulta = { method: 'POST', headers: { Origin: 'https://site.test' }, body: JSON.stringify({ id }) };
+    assert.equal((await pedir(ambiente)).d.itens, undefined); assert.deepEqual((await pedir(ambiente, consulta)).d, pacote.itens[id]);
+    assert.equal(leituras, 1); // lê o KV no máximo uma vez por minuto
+    guardado = '\uFEFF' + JSON.stringify({ ...pacote, cbs: 9.3 }); assert.equal((await pedir({ ...ambiente, CALCULADORA_DADOS: kv() })).d.cbs, 9.3);
+    guardado = '{"versao": 2,,}'; assert.match((await pedir({ ...ambiente, CALCULADORA_DADOS: kv() })).d.erro, /erro de digitação/);
+    guardado = null; assert.equal((await pedir({ ...ambiente, CALCULADORA_DADOS: kv() })).s, 503);
+    assert.match((await pedir({ ASSETS: ambiente.ASSETS })).d.erro, /não encontrado/);
+    // exportar: rascunho e vídeo oculto não vão para o repositório
+    const DB = await bancoDoRepositorio(), pasta = join(base, 'conteudo');
+    assert.equal(await desatualizado(DB), false);
+    await DB.prepare("INSERT INTO posts(id,slug,title,category) VALUES('r','rascunho-secreto','Rascunho secreto','Notícias')").run();
+    await DB.prepare("UPDATE videos SET status='oculto' WHERE shortcode='Ddogr88xvN2'").run();
+    assert.equal(await desatualizado(DB), true);
+    const e = await exportar(DB, pasta); DB.fechar();
+    assert.equal(e.videos, r.videos - 1); assert.equal(e.capas, r.capas - 1);
+    assert.ok(!readFileSync(join(pasta, 'posts.json'), 'utf8').includes('secreto')); assert.ok(!arquivos(pasta, /./).some(f => f.includes('Ddogr88xvN2')));
+  } finally { rmSync(base, { recursive: true, force: true }); }
+});
+
 test('calculadora: arquivo sem "ibs" (antigo) continua valendo', async () => {
   const { p } = await comCalculadora(); delete p.ibs;
   assert.equal(defeito(p), null);

@@ -19,6 +19,7 @@ As páginas são HTML pronto, montado pelo Astro. O React entra só nas partes q
 | `integracoes/` | Ajustes no Astro: política de segurança, páginas com login e API no `npm run dev` |
 | `worker/` | API, blog, sincronização do Instagram |
 | `migrations/` | Estrutura do banco e conteúdo inicial (1 publicação e 88 vídeos) |
+| `conteudo/` | Vídeos, blog e capas publicados, usados pelo deploy automático. Gerada por `npm run conteudo`: não edite à mão |
 | `scripts/` | Geração do estático, capas, servidor local e testes |
 | `_backup/` | Site original, antes das mudanças. Não é publicado |
 | `.local/` | Banco e segredos só deste computador. Não publicar nem enviar |
@@ -66,7 +67,7 @@ npm run check
 
 Publica o site com os vídeos e o blog já definidos, mas sem painel e sem ficha online. Nenhum banco de dados é usado no Cloudflare. A calculadora lê um arquivo JSON que vai junto (veja "Calculadora da Reforma Tributária"). Funciona no plano **gratuito** do Cloudflare. Os links de "Ficha de admissão" levam aos modelos para baixar.
 
-Os vídeos e o blog vêm do banco **deste computador**. Para mudar algum, rode `npm run dev`, ajuste em http://localhost:8788/admin e gere a pasta de novo.
+Os vídeos e o blog vêm do banco **deste computador**. Para mudar algum, rode `npm run dev`, ajuste em http://localhost:8788/admin e gere a pasta de novo. Com o deploy automático, rode também `npm run conteudo` e envie a pasta `conteudo/` no commit.
 
 **Capas e vídeos novos do Instagram:** nesta versão nada se atualiza sozinho. Com o `IG_TOKEN` em `.local/segredos.json` (veja "Instagram" mais abaixo), rode `npm run dev`, clique em **Sincronizar agora** em `/admin > Vídeos do Instagram` até sumir o aviso "Faltam N capa(s)", e só então gere a pasta e publique. Repita sempre que quiser trazer vídeos novos.
 
@@ -106,9 +107,96 @@ O site está em um projeto **Pages**: não use `wrangler deploy` (sem `pages`), 
 
 Para ligar o domínio, siga a seção "Domínio" mais abaixo. No Pages, o domínio entra em Custom domains, dentro do projeto.
 
+## Deploy automático (GitHub Actions)
+
+Cada push na `main` testa, monta e publica o site no projeto Pages `hipercontabil`. Se um teste falhar, nada é publicado e o site continua como estava.
+
+O GitHub não tem o JSON dos clientes nem o banco local. Por isso, os vídeos, o blog e as capas vêm da pasta `conteudo/`, e o JSON fica no KV do Cloudflare e é trocado à mão. O deploy nunca mexe nele.
+
+**Siga a ordem.** Se o primeiro deploy sair antes do passo 1, a calculadora deixa de reconhecer os clientes até o KV ser ligado.
+
+### 1. Guardar o JSON no KV (Cloudflare, uma vez)
+
+1. Na página Workers KV, use Create instance e dê o nome `hiper-calculadora`.
+2. Abra o que foi criado, vá na aba KV Pairs e preencha a chave `reforma-clientes.json`. No valor, cole o conteúdo inteiro de `.local/reforma-clientes.json` e clique em Add entry.
+3. Em Workers & Pages > `hipercontabil` > Settings > Bindings > Add > KV namespace, use o nome `CALCULADORA_DADOS` e escolha `hiper-calculadora`, no ambiente de produção. A ligação vale a partir da publicação seguinte.
+
+### 2. Criar a chave de acesso (Cloudflare)
+
+1. Em API Tokens, use Create Token > Custom Token > Get started.
+2. Em Permissions, escolha Account, Cloudflare Pages, Edit. Só essa permissão.
+3. Crie e copie o token, que aparece uma vez só. Copie também o Account ID, que fica na página inicial do domínio, na seção API.
+
+### 3. Guardar a chave no GitHub
+
+No repositório, em Settings > Secrets and variables > Actions > New repository secret, crie dois:
+
+- `CLOUDFLARE_API_TOKEN`: o token do passo 2
+- `CLOUDFLARE_ACCOUNT_ID`: o Account ID
+
+### 4. Criar o fluxo
+
+Crie o arquivo `.github/workflows/publicar.yml`:
+
+```yaml
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # botão "Run workflow" na aba Actions
+
+permissions:
+  contents: read
+
+concurrency: # um deploy por vez
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testar
+        run: npm test
+
+      - name: Montar o site
+        run: npm run estatico:ci
+
+      - name: Publicar no Cloudflare
+        run: npx --yes wrangler@4 pages deploy estatico --project-name hipercontabil --branch main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+```
+
+### 5. Conferir
+
+1. Faça o commit e o push na `main` e acompanhe na aba Actions do repositório.
+2. Abra https://www.hipercontabil.com.br/api/calculadora: precisa aparecer a data de `gerado_em`.
+3. Faça uma consulta com um cliente de verdade.
+
+Para voltar atrás, no Cloudflare, abra o projeto > Deployments, escolha a publicação anterior e use Rollback.
+
+O repositório é público, e os registros da aba Actions também: não acrescente ao fluxo comandos que mostrem segredos ou dados de clientes.
+
 ## Calculadora da Reforma Tributária
 
-Os dados ficam em um arquivo JSON, sem banco de dados. O original fica em `.local/reforma-clientes.json`, e `npm run estatico` o copia para `estatico/dados-calculadora-<código>/reforma-clientes.json`. O código do nome da pasta é aleatório e muda a cada geração: é ele que impede alguém de baixar a lista inteira. Além disso, a função recusa qualquer pedido feito direto a essa pasta.
+Os dados ficam em um arquivo JSON, sem banco de dados. Com o deploy automático, ele fica no KV do Cloudflare, na chave `reforma-clientes.json`, e a função o lê de lá (veja "Deploy automático"). Sem o KV ligado ao projeto, vale o arquivo que vai junto com o site, descrito a seguir.
+
+O original fica em `.local/reforma-clientes.json`, e `npm run estatico` o copia para `estatico/dados-calculadora-<código>/reforma-clientes.json`. O código do nome da pasta é aleatório e muda a cada geração: é ele que impede alguém de baixar a lista inteira. Além disso, a função recusa qualquer pedido feito direto a essa pasta.
 
 O navegador calcula um identificador a partir do CNPJ e do código do cliente e envia só ele. A função `/api/calculadora` (`_worker.js`) lê o JSON e devolve só o registro daquela empresa, ainda cifrado.
 
@@ -132,6 +220,14 @@ O navegador calcula um identificador a partir do CNPJ e do código do cliente e 
 Na pasta `estatico/` (e no zip), o JavaScript sai compilado, em `_astro/`, e não deve ser editado à mão. Mudanças de texto, conta ou tela são feitas em `src/`, e depois a pasta é gerada de novo. O JSON dos clientes continua editável direto na pasta, como explicado a seguir.
 
 ### Trocar os dados sem terminal (só com o navegador)
+
+**Com o KV** (o caminho certo depois de ligar o deploy automático):
+
+1. No Cloudflare, abrir Workers KV > `hiper-calculadora` > KV Pairs e a chave `reforma-clientes.json`.
+2. Substituir o valor inteiro pelo conteúdo do JSON novo e salvar. Não é preciso publicar o site.
+3. Depois de uns 2 minutos, abrir https://www.hipercontabil.com.br/api/calculadora. Aparece a data de `gerado_em` ou uma mensagem dizendo o que está errado no arquivo.
+
+**Sem o KV** (antes do deploy automático). Depois dele, não use mais este caminho: enviar a pasta pelo navegador troca o site inteiro pela versão daquela pasta.
 
 1. Na pasta do site (`estatico/`, ou o zip extraído), abrir a pasta `dados-calculadora-...` e editar ou substituir `reforma-clientes.json`, **sem mudar o nome da pasta nem do arquivo**.
 2. No Cloudflare: Workers & Pages > `hipercontabil` > Create a new deployment > Production, arrastar a pasta do site **inteira** e publicar.
@@ -219,7 +315,7 @@ O Instagram só entrega as capas a quem tem um token da conta. Sem token, os ví
 3. **Gerar o token:** no app, abra Instagram > Configuração da API com login do Instagram > Gerar tokens de acesso. Adicione a conta @hiper.contabil e copie o token.
    - Se a Meta pedir: adicione a conta em Funções do app > Testadores do Instagram e aceite o convite no Instagram, em Configurações > Apps e sites.
 4. **Guardar o token:** abra `.local/segredos.json` e acrescente a linha `"IG_TOKEN": "o-token-copiado"`, com vírgula na linha anterior. Esse arquivo não vai para o GitHub.
-5. **Baixar e publicar:** rode estes comandos e envie a pasta `estatico/` (ou o zip dela) ao Cloudflare.
+5. **Baixar e publicar:** rode estes comandos e envie a pasta `estatico/` (ou o zip dela) ao Cloudflare. Com o deploy automático, no lugar do segundo rode `npm run conteudo` e envie a pasta `conteudo/` no commit.
 
 ```bash
 npm run capas

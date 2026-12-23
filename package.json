@@ -13,9 +13,11 @@
     "test": "npm run build && node --disable-warning=ExperimentalWarning --test scripts/testes.mjs",
     "estatico": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs",
     "estatico:ver": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs --ver",
+    "estatico:ci": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs --ci",
     "estatico:zip": "node --disable-warning=ExperimentalWarning scripts/estatico.mjs --zip",
     "publicar": "npm run estatico && npx wrangler pages deploy estatico --project-name hipercontabil --branch main",
-    "capas": "node --disable-warning=ExperimentalWarning scripts/capas.mjs"
+    "capas": "node --disable-warning=ExperimentalWarning scripts/capas.mjs",
+    "conteudo": "node --disable-warning=ExperimentalWarning scripts/conteudo.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -44,7 +44,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.log(`Instagram: ${r.encontrados} vídeos encontrados, ${r.importados} novos. Banco local: ${r.videos} vídeos, ${r.capas} capas guardadas.`);
       if (r.capasPendentes) console.log(`${r.capasPendentes} capas não puderam ser baixadas agora; rode de novo mais tarde.`);
       if (r.erro) console.log('Aviso: ' + r.erro);
-      console.log('Agora rode "npm run estatico" para gerar o site com as capas.');
+      console.log('Agora rode "npm run conteudo" e envie a pasta conteudo/ no commit: o deploy automático publica o site com as capas.');
     }
   } finally { DB.fechar(); }
 }
