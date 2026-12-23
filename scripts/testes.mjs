@@ -7,6 +7,8 @@ import worker from '../worker/index.js';
 import { abrirBanco, ASSETS, atender } from './local.mjs';
 import { cnpjComDv, validarCnpj, validarCpf, campos, visivel, fichaEmBranco, validarFicha } from '../src/lib/ficha/esquema.ts';
 import { criarContas } from '../src/lib/calculadora/contas.ts';
+import { calcularSalarioBase, MINIMO, TETO, valorDaGuia } from '../src/lib/guia-inss.ts';
+import { lerMascarado, mascararValor } from '../src/lib/mascara-valor.ts';
 import { hashesDosScripts } from '../integracoes/csp.mjs';
 import { formatar } from '../worker/paginas.js';
 import estatica, { LIMITES, origem, contas, defeito, resumo } from '../worker/calculadora.js';
@@ -336,6 +338,10 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     assert.equal((await pegar('/cnpj-tecnico')).h.get('x-robots-tag'), 'noindex');
     assert.ok(!(await pegar('/sitemap.xml')).t.includes('cnpj-tecnico'));
     assert.equal((await pegar('/CNPJtecnico')).h.get('location'), '/cnpj-tecnico');
+    // Guia do INSS: aparece no Google e também abre em minúsculas
+    assert.equal((await pegar('/emissao-guia-INSS')).s, 200);
+    assert.equal((await pegar('/emissao-guia-inss')).h.get('location'), '/emissao-guia-INSS');
+    assert.ok((await pegar('/sitemap.xml')).t.includes('/emissao-guia-INSS<'));
     assert.deepEqual(JSON.parse(readFileSync(join(saida, '_routes.json'), 'utf8')).include, ['/api/*', `/${r.pastaDados}/*`]);
     assert.ok(!/^\s*import /m.test(readFileSync(join(saida, '_worker.js'), 'utf8')), '_worker.js precisa funcionar sozinho');
     assert.match(r.pastaDados, /^dados-calculadora-[0-9a-f]{32}$/);
@@ -520,6 +526,26 @@ test('calculadora: em 2027 o ISS fica fora da base da CBS e do IBS', () => {
   perto(f.iss, 200); perto(f.cbs, 1019.2); perto(f.ibs, 9.8); perto(f.total, 11029); // serviço de R$ 10.000
 });
 
-test('calculadora: ninguém chega nela por link do site', () => {
-  for (const f of arquivos('dist', /\.(html|xml)$/).filter(x => !x.startsWith('calculadora') && !x.startsWith('cnpj-tecnico'))) for (const p of ['/calculadora-reforma', '/cnpj-tecnico']) assert.ok(!readFileSync('dist/' + f, 'utf8').includes(p), f + ' -> ' + p);
+test('menu Ferramentas: em todas as páginas, antes de Contato, com a calculadora, o CNPJ Técnico e a guia do INSS', () => {
+  const paginas = arquivos('dist', /\.html$/).map(f => [f, readFileSync('dist/' + f, 'utf8')]).filter(([, h]) => h.includes('id="menu-principal"'));
+  assert.ok(paginas.length > 20);
+  for (const [f, h] of paginas) {
+    const menu = h.slice(h.indexOf('id="menu-principal"'), h.indexOf('</nav>', h.indexOf('id="menu-principal"')));
+    const ordem = ['href="/blog"', '>Ferramentas ', 'href="/calculadora-reforma-tributaria"', 'href="/cnpj-tecnico"', 'href="/emissao-guia-INSS"', 'href="/contato"'].map(x => menu.indexOf(x));
+    assert.ok(ordem.every((p, i) => p > (i ? ordem[i - 1] : -1)), f + ' -> ' + ordem);
+  }
+});
+
+test('guia do INSS: salário base com teto, mínimo e INSS já descontado', () => {
+  const conta = (...v) => { const r = calcularSalarioBase(...v); return r && [r.base, r.titulo.slice(0, 8), r.linhas.length]; };
+  assert.equal(conta(0, 0, 5000), null);
+  assert.deepEqual(conta(3000, 0, 0), [3000, 'Digite e', 4]);
+  assert.deepEqual(conta(10000, 2000, 0), [TETO, 'Digite e', 4]);      // passa do teto
+  assert.deepEqual(conta(5000, 0, 6000), [2475.55, 'Digite e', 6]);    // só o que ainda cabe
+  assert.deepEqual(conta(5000, 0, TETO), [null, 'Não há g', 4]);       // teto já atingido
+  assert.deepEqual(conta(1000, 0, 0), [MINIMO, 'Digite e', 4]);        // sobe para o mínimo
+  assert.deepEqual(conta(500, 0, 500), [null, 'Consulte', 4]);
+  assert.equal(valorDaGuia(2475.55), 495.11); assert.equal(valorDaGuia(TETO), 1695.11); assert.equal(valorDaGuia(MINIMO), 324.2);
+  assert.deepEqual(['3000', '3000,5', '0012', 'R$ 1.234.567,891', ',5', 'abc'].map(t => mascararValor(t)), ['3.000', '3.000,5', '12', '1.234.567,89', '0,5', '']);
+  assert.equal(mascararValor('3000', true), '3.000,00'); assert.equal(lerMascarado('8.475,55'), 8475.55); assert.equal(lerMascarado(''), 0);
 });

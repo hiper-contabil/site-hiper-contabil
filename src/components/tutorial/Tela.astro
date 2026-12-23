@@ -1,0 +1,6 @@
+---
+// Imagem de uma tela da Receita. "arquivo" é relativo a public/assets/img, sem a extensão .png.
+interface Props { arquivo: string; alt: string; largura: number; altura: number; legenda: string; prioridade?: boolean; class?: string }
+const { arquivo, alt, largura, altura, legenda, prioridade = false, class: classe } = Astro.props;
+---
+<figure class={classe}><img src={`/assets/img/${arquivo}.png`} alt={alt} width={largura} height={altura} loading={prioridade ? 'eager' : 'lazy'} decoding="async"><figcaption>{legenda}</figcaption></figure>

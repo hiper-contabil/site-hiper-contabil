@@ -135,6 +135,7 @@ p { margin: 0; }
   width: min(680px, 92vw); background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio);
   box-shadow: var(--sombra); padding: 14px; display: none; grid-template-columns: 1fr 1fr; gap: 4px;
 }
+.mega-peq { width: min(360px, 92vw); grid-template-columns: 1fr; }
 .nav-sol.aberto .mega { display: grid; }
 .mega a {
   display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 10px;

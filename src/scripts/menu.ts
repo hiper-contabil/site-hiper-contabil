@@ -1,4 +1,4 @@
-// Menu do celular e lista de soluções do cabeçalho.
+// Menu do celular e listas do cabeçalho (Soluções e Ferramentas).
 const cabecalho = document.querySelector<HTMLElement>('.site-header')!;
 const botao = cabecalho.querySelector<HTMLButtonElement>('.menu-btn')!;
 
@@ -16,19 +16,21 @@ cabecalho.querySelectorAll('.nav a').forEach(link => link.addEventListener('clic
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto()) { alternarMenu(false); botao.focus(); } });
 matchMedia('(min-width: 1061px)').addEventListener('change', m => { if (m.matches) alternarMenu(false); });
 
-const solucoes = cabecalho.querySelector<HTMLElement>('.nav-sol')!;
-const botaoSolucoes = solucoes.querySelector('button')!;
-function alternarSolucoes(abrir: boolean) {
-  solucoes.classList.toggle('aberto', abrir);
-  botaoSolucoes.setAttribute('aria-expanded', String(abrir));
+const listas = [...cabecalho.querySelectorAll<HTMLElement>('.nav-sol')];
+function alternarLista(lista: HTMLElement, abrir: boolean) {
+  lista.classList.toggle('aberto', abrir);
+  lista.querySelector('button')!.setAttribute('aria-expanded', String(abrir));
 }
-botaoSolucoes.addEventListener('click', () => alternarSolucoes(!solucoes.classList.contains('aberto')));
-document.addEventListener('click', e => { if (!solucoes.contains(e.target as Node)) alternarSolucoes(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') alternarSolucoes(false); });
+const fecharListas = (menos?: HTMLElement) => listas.forEach(l => { if (l !== menos) alternarLista(l, false); });
+document.addEventListener('click', e => fecharListas(listas.find(l => l.contains(e.target as Node))));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharListas(); });
 
-// com mouse, abre ao passar por cima
-if (matchMedia('(hover: hover) and (min-width: 1061px)').matches) {
+const comMouse = matchMedia('(hover: hover) and (min-width: 1061px)').matches;
+listas.forEach(lista => {
+  lista.querySelector('button')!.addEventListener('click', () => alternarLista(lista, !lista.classList.contains('aberto')));
+  if (!comMouse) return;
+  // com mouse, abre ao passar por cima
   let fechar: ReturnType<typeof setTimeout>;
-  solucoes.addEventListener('mouseenter', () => { clearTimeout(fechar); alternarSolucoes(true); });
-  solucoes.addEventListener('mouseleave', () => { fechar = setTimeout(() => alternarSolucoes(false), 180); });
-}
+  lista.addEventListener('mouseenter', () => { clearTimeout(fechar); fecharListas(lista); alternarLista(lista, true); });
+  lista.addEventListener('mouseleave', () => { fechar = setTimeout(() => alternarLista(lista, false), 180); });
+});

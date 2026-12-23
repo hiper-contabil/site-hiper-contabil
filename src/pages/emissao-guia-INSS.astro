@@ -1,0 +1,220 @@
+---
+// Tutorial da guia do INSS, com simulador do salário base. Todo ano, com a tabela nova, atualize os valores em
+// src/lib/guia-inss.ts; os números da página e dos exemplos com teto e mínimo mudam junto.
+import SimuladorInss from '@/components/ilhas/SimuladorInss';
+import Passo from '@/components/tutorial/Passo.astro';
+import Tela from '@/components/tutorial/Tela.astro';
+import Trilha from '@/components/ui/Trilha.astro';
+import { externo, linkWhatsApp } from '@/data/contato';
+import Site from '@/layouts/Site.astro';
+import { ANO, emReais, MINIMO, TETO, valorDaGuia } from '@/lib/guia-inss';
+import estilo from '@/styles/guia-inss.css?url';
+
+const RECEITA = 'https://sal.rfb.gov.br/home';
+const TABELA_INSS = 'https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal';
+const ATO_PLANOS = 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2025/outubro/receita-federal-orienta-medicos-e-odontologos-sobre-contribuicao-previdenciaria-em-servicos-prestados-a-planos-de-saude/adi-rfb-2-15-09.pdf';
+---
+<Site estilo={estilo} titulo="Como emitir a guia do INSS: passo a passo" descricao="Tutorial simples, com imagens, para o autônomo e o profissional liberal calcularem e emitirem a guia do INSS (GPS) no site da Receita Federal.">
+<section class="nicho-hero guia-hero"><div class="wrap"><div>
+      <img class="guia-logo-impressao" src="/assets/img/logo-hiper.png" alt="Hiper Contábil" width="667" height="289">
+      <Trilha itens={['Guia do INSS']} />
+      <span class="eyebrow">INSS · Passo a passo</span>
+      <h1>Como emitir a sua <span>guia do INSS</span></h1>
+      <p class="lead">Um guia simples, com imagens de cada tela, para o autônomo e o profissional liberal calcularem e emitirem a guia no site da Receita Federal.</p>
+  </div></div>
+</section>
+<section class="secao papel guia-sec"><div class="wrap guia">
+
+    <section class="caixa">
+      <h2>Este tutorial é para você?</h2>
+      <p>Sim, se você trabalha por conta própria, como pessoa física. Médico, dentista, psicólogo, fisioterapeuta, advogado: para o INSS, o <strong>autônomo</strong> e o <strong>profissional liberal</strong> são a mesma categoria, chamada <strong>contribuinte individual</strong>.</p>
+      <p>A guia se chama <strong>GPS</strong> (Guia da Previdência Social). Ela é usada para recolher o INSS sobre o que você recebeu de pessoas físicas e, no caso de médicos e dentistas, também de planos de saúde.</p>
+    </section>
+
+    <section class="caixa">
+      <h2>Atende por plano de saúde? Leia antes</h2>
+      <p>Para a Receita Federal, o plano de saúde <strong>não é obrigado a reter o INSS</strong> do médico ou do dentista que atende como pessoa física. O próprio profissional calcula e paga. É o que diz o <a href={ATO_PLANOS}>Ato Declaratório Interpretativo RFB nº 2/2025</a>, publicado em 3 de outubro de 2025, que alcança os meses desde setembro de 2020.</p>
+      <ul>
+        <li><strong>Atende por cooperativa?</strong> Essa regra não se aplica. Confira o desconto no demonstrativo da cooperativa.</li>
+        <li><strong>É de outra profissão?</strong> O ato cita só médicos e dentistas. Veja no comprovante de pagamento se o plano descontou o INSS.</li>
+        <li><strong>O plano descontou 11% de você, médico ou dentista?</strong> Ainda falta recolher a diferença até 20%, respeitado o teto. Consulte o contador antes de emitir a guia.</li>
+      </ul>
+    </section>
+
+    <section class="caixa">
+      <h2>Antes de começar, tenha em mãos</h2>
+      <ul class="check">
+        <li>Seu <strong>NIT, PIS ou PASEP</strong>. Você encontra o número no seu cadastro, no site <a href="https://meu.inss.gov.br/">meu.inss.gov.br</a>. Entre com a sua conta <strong>gov.br</strong> (CPF e senha).</li>
+        <li>O <strong>total que você recebeu no mês</strong>, como pessoa física, de pacientes ou clientes e de planos de saúde.</li>
+        <li>Os <strong>comprovantes de quem já descontou o seu INSS</strong> no mês: contracheque, recibo de plantão ou demonstrativo da cooperativa.</li>
+        <li>A <strong>data em que você começou a contribuir</strong> para o INSS. Ela define a opção do passo 2 e aparece no Extrato de Contribuições (CNIS), também no Meu INSS.</li>
+      </ul>
+      <div class="dica"><span class="tit">Dica</span>Faça pelo computador, se possível. As telas ficam maiores e fica mais fácil de conferir.</div>
+    </section>
+
+    <section class="caixa" id="salario-base">
+      <h2>Quanto informar no salário base?</h2>
+      <p>O INSS tem um <strong>teto</strong>: o valor máximo de remuneração por mês sobre o qual você contribui. Em {ANO}, o teto é de <strong>{emReais(TETO)}</strong>.</p>
+      <p>O teto é um só para a soma de tudo o que você recebeu. Se alguém já descontou o seu INSS no mês, essa remuneração ocupa uma parte do teto, e você recolhe só sobre o que ainda cabe.</p>
+      <h3>Onde encontrar cada valor</h3>
+      <ul>
+        <li><strong>Remuneração sem desconto:</strong> some os recibos dos pacientes ou clientes e os demonstrativos dos planos de saúde que não descontaram INSS.</li>
+        <li><strong>Remuneração que já teve INSS descontado:</strong> no contracheque ou recibo, procure a base de cálculo do INSS, que costuma aparecer como “Base INSS” ou “Salário de contribuição”. Não use o valor do desconto.</li>
+        <li><strong>Teto:</strong> muda todo ano. Confira na <a href={TABELA_INSS}>tabela do INSS</a>.</li>
+      </ul>
+    </section>
+
+    <section class="caixa" id="simulador">
+      <h2>Simulador: descubra o seu salário base</h2>
+      <p>Digite os valores que você recebeu <strong>no mês</strong> e clique em calcular. O simulador mostra o valor exato para você informar no site da Receita.</p>
+      <SimuladorInss client:idle />
+      <p class="peq">Valores de {ANO}: mínimo de {emReais(MINIMO)} e teto de {emReais(TETO)}. Os limites mudam a partir da competência janeiro de {ANO + 1}. O resultado não inclui multa e juros. Se o plano de saúde descontou 11% de médico ou dentista, não use o simulador para esse valor.</p>
+      <div class="dica"><span class="tit">Em caso de dúvida, consulte o contador</span>Principalmente se você tem mais de uma fonte de renda no mês.</div>
+    </section>
+
+    <Passo numero={1} titulo="Entre no site da Receita Federal">
+      <p>Clique no botão abaixo. Ele abre o SAL, Sistema de Acréscimos Legais, que calcula e emite a guia:</p>
+      <a class="btn btn-wa guia-receita" href={RECEITA} {...externo}>Abrir o site da Receita Federal</a>
+      <p class="url">Endereço: {RECEITA}</p>
+    </Passo>
+
+    <Passo numero={2} titulo="Escolha pela data em que você entrou no INSS">
+      <p>Vale a data da sua <strong>primeira filiação ao INSS</strong>, mesmo que tenha sido como empregado.</p>
+      <ul>
+        <li><strong>Antes de 29/11/1999:</strong> clique em <b class="tela">Acessar</b> no primeiro quadro.</li>
+        <li><strong>De 29/11/1999 em diante:</strong> clique em <b class="tela">Acessar</b> no segundo quadro.</li>
+      </ul>
+      <Tela arquivo="guia-inss/passo-02" alt="Módulos do SAL para filiados antes e a partir de 29/11/1999" largura={1230} altura={695} legenda="O primeiro quadro é para os filiados mais antigos. O segundo, para quem entrou depois." />
+      <p>Há também um quadro para empresas e órgãos públicos. Ele não é para você.</p>
+      <div class="dica"><span class="tit">Não lembra a data?</span>Consulte o Extrato de Contribuições (CNIS) no Meu INSS.</div>
+    </Passo>
+
+    <Passo numero={3} titulo="Marque “Autônomo” ou “Contribuinte Individual”">
+      <p>É a <strong>primeira opção da lista</strong>. O nome muda conforme o quadro que você escolheu, mas o significado é o mesmo:</p>
+      <ul>
+        <li>Filiado antes de 29/11/1999: marque <b class="tela">Autônomo</b>.</li>
+        <li>Filiado a partir de 29/11/1999: marque <b class="tela">Contribuinte Individual</b>.</li>
+      </ul>
+      <Tela arquivo="guia-inss/passo-03a" alt="Categoria com a opção Autônomo destacada" largura={1100} altura={685} legenda="Filiados antes de 29/11/1999: marque “Autônomo” (destaque em vermelho)." />
+      <Tela arquivo="guia-inss/passo-03b" alt="Categoria com a opção Contribuinte Individual destacada" largura={1060} altura={663} legenda="Filiados a partir de 29/11/1999: marque “Contribuinte Individual” (destaque em vermelho)." />
+      <h3>As outras opções não são para você</h3>
+      <ul>
+        <li><strong>Doméstico:</strong> para quem trabalha como empregado na casa de uma família.</li>
+        <li><strong>Facultativo:</strong> para quem não exerce atividade remunerada, como estudantes e donas de casa.</li>
+        <li><strong>Segurado Especial:</strong> para o pequeno produtor rural e o pescador artesanal.</li>
+      </ul>
+      <p>Depois, digite o seu <b class="tela">NIT / PIS / PASEP</b>, marque <b class="tela">Não sou um robô</b> e clique em <b class="tela">Consultar</b>.</p>
+    </Passo>
+
+    <Passo numero={4} titulo="Confira os seus dados">
+      <p>Veja se a categoria, o número e o nome estão certos. Se estiverem, clique em <b class="tela">Confirmar</b>. Se errou o número, clique em <b class="tela">Nova Consulta</b>.</p>
+      <Tela arquivo="guia-inss/passo-04" alt="Tela Verifique os dados com o botão Confirmar destacado" largura={680} altura={220} legenda="Confira e clique em “Confirmar” (dados fictícios na imagem)." />
+    </Passo>
+
+    <Passo numero={5} titulo="Informe o mês e o salário base">
+      <p>Você vai informar duas coisas:</p>
+      <ul>
+        <li><strong>Competência:</strong> o mês em que você <strong>recebeu</strong>, não o mês em que vai pagar.</li>
+        <li><strong>Salário base:</strong> o valor que apareceu no <a href="#simulador">simulador</a>. O sistema calcula os 20% sobre ele.</li>
+      </ul>
+      <div class="dica"><span class="tit">Não informe o total recebido sem fazer a conta</span>Se parte da sua remuneração já teve INSS descontado, use só o que ainda cabe no teto. Informar o total faz você pagar a mais.</div>
+      <p>Só esta parte da tela muda conforme o quadro que você escolheu no passo 2.</p>
+      <h3>Filiado antes de 29/11/1999</h3>
+      <p>Repita o mesmo mês em <b class="tela">Competência Inicial</b> e <b class="tela">Competência Final</b> e preencha o <b class="tela">Salário Base</b>. O campo <b class="tela">Classe</b> pode ficar vazio.</p>
+      <Tela arquivo="guia-inss/passo-05" alt="Campos de competência e salário base preenchidos, com a classe vazia" largura={917} altura={339} legenda="Exemplo de quem recebeu R$ 3.000,00 em dezembro de 2026, sem nenhum desconto de INSS no mês." />
+      <h3>Filiado a partir de 29/11/1999</h3>
+      <p>Clique em <b class="tela">+ Adicionar</b>. Na janelinha, preencha <b class="tela">Competência</b> e <b class="tela">Salário</b> e clique em <b class="tela">Confirmar</b>. Aqui, “Salário” é o mesmo que salário base.</p>
+      <Tela arquivo="guia-inss/passo-05b" alt="Janela Adicionar Contribuição com competência 12/2026 e salário de R$ 3.000,00" largura={1255} altura={390} legenda="Clique em “Adicionar”, preencha a janelinha e confirme (destaques em vermelho)." />
+    </Passo>
+
+    <Passo numero={6} titulo="Escolha o código 1007">
+      <p>Em <b class="tela">Código Pagamento</b>, selecione <strong>1007 – Contribuinte Individual – Recolhimento Mensal</strong>.</p>
+      <Tela arquivo="guia-inss/passo-06" alt="Lista de códigos com o 1007 destacado" largura={1070} altura={328} legenda="Use somente o código 1007 (destaque em vermelho)." />
+      <div class="nao"><span class="tit">Você não deve utilizar os códigos abaixo</span>Eles aparecem na mesma lista, mas são para outras situações:<ul>
+          <li><strong>1163:</strong> outro plano de contribuição, com regras diferentes.</li>
+          <li><strong>1120:</strong> recolhimento com dedução de 45%.</li>
+          <li><strong>1236 e 1287:</strong> trabalhador rural.</li>
+        </ul>Ficou em dúvida sobre o código? Consulte o contador antes de emitir.</div>
+    </Passo>
+
+    <Passo numero={7} titulo="Confira a data do pagamento">
+      <p>Você não precisa calcular o vencimento: <strong>o sistema faz isso sozinho</strong>. A guia vence no dia 15 do mês seguinte ou, se não houver expediente bancário, no próximo dia útil.</p>
+      <Tela arquivo="guia-inss/passo-07" alt="Campo Data do Pagamento com calendário" largura={766} altura={75} legenda="O campo já vem com uma data sugerida. Para mudar, use o calendário." />
+      <h3>A guia está atrasada?</h3>
+      <p>O sistema também resolve. Ele sugere uma data em <b class="tela">Data do Pagamento</b> e calcula a multa e os juros até esse dia. Você decide:</p>
+      <ul>
+        <li><strong>Vai pagar na data sugerida?</strong> Mantenha como está.</li>
+        <li><strong>Vai pagar em outro dia?</strong> Troque pela data em que realmente vai pagar.</li>
+      </ul>
+      <p>A multa é de 0,33% por dia de atraso, até o limite de 20%, mais juros. Sete dias de atraso, por exemplo, dão 2,31% de multa.</p>
+      <div class="dica"><span class="tit">Passou da data escolhida?</span>Não pague a guia antiga. Emita outra, com a nova data.</div>
+      <p>Escolheu o código e a data? Desça até o fim da tela e clique no botão que segue para o cálculo, geralmente <b class="tela">Confirmar</b>. O nome pode mudar conforme a sua data de filiação. Você está no lugar certo quando aparecer a tabela do passo 8.</p>
+    </Passo>
+
+    <Passo numero={8} titulo="Confira o cálculo e emita a guia">
+      <p>Aparece a tabela <b class="tela">Seleção de Competências</b>, com a contribuição, os juros, a multa e o total. Em uma guia em dia, juros e multa ficam zerados.</p>
+      <p>Deixe marcado o mês que vai pagar e clique em <b class="tela">Emitir GPS</b>. Para corrigir algo, clique em <b class="tela">Voltar</b>.</p>
+      <Tela arquivo="guia-inss/passo-08" alt="Tabela com a competência 12/2026, total de 600,00 e o botão Emitir GPS destacado" largura={872} altura={255} legenda="20% de R$ 3.000,00 = R$ 600,00. Clique em “Emitir GPS” (destaque em vermelho)." />
+    </Passo>
+
+    <Passo numero={9} titulo="Pronto! Confira a guia, pague e guarde">
+      <p>Antes de pagar, confira o nome, o código, a competência, o vencimento e o total.</p>
+      <Tela arquivo="guia-inss/passo-09" alt="Guia da Previdência Social com código 1007, competência 12/2026 e vencimento em 15/01/2027" largura={930} altura={435} legenda="Competência dezembro de 2026, com vencimento em 15/01/2027 calculado pelo sistema (dados fictícios na imagem)." />
+      <p><strong>Pague pelo código de barras.</strong> Isso evita erros de processamento da informação e dor de cabeça futura. Depois, guarde o comprovante. Em alguns dias, confira no Meu INSS, em Extrato de Contribuições (CNIS), se o pagamento foi registrado.</p>
+      <div class="ok"><span class="tit">Todo mês tem guia</span>Repita o processo para cada mês em que você receber. O prazo vai até o dia 15 do mês seguinte.</div>
+    </Passo>
+    <p class="aviso-ficticio">As imagens deste tutorial usam dados fictícios e foram recortadas para facilitar a leitura. Na sua tela aparecerão os seus dados. Telas de dezembro de 2026.</p>
+
+    <section class="caixa">
+      <h2>Dúvidas comuns</h2>
+      <h3>Como é feito o cálculo quando já tive INSS descontado?</h3>
+      <p>Uma médica recebeu, no mesmo mês, R$ 6.000,00 de plantões em um hospital, que já descontou o INSS, e R$ 5.000,00 de pacientes particulares:</p>
+      <table class="contas"><tbody>
+          <tr><td>Teto do INSS em {ANO}</td><td class="n">{emReais(TETO)}</td></tr>
+          <tr><td>Menos a remuneração que já teve INSS descontado</td><td class="n">– R$ 6.000,00</td></tr>
+          <tr class="t"><td>Quanto ainda cabe no teto</td><td class="n">{emReais(TETO - 6000)}</td></tr>
+          <tr><td>Recebido sem desconto</td><td class="n">R$ 5.000,00</td></tr>
+          <tr class="t"><td>Salário base a informar (o menor dos dois)</td><td class="n">{emReais(TETO - 6000)}</td></tr>
+          <tr class="t"><td>Contribuição de 20%</td><td class="n">{emReais(valorDaGuia(TETO - 6000))}</td></tr></tbody></table>
+      <p>Se ela informasse os R$ 5.000,00, a guia sairia por R$ 1.000,00, mais que o dobro do devido.</p>
+      <h3>Pode mostrar outros exemplos?</h3>
+      <table class="contas"><thead><tr><th>Recebido sem desconto</th><th>Já teve INSS descontado</th><th>Salário base</th><th>Guia</th></tr></thead><tbody>
+          <tr><td>R$ 3.000,00</td><td>Nada</td><td>R$ 3.000,00</td><td>R$ 600,00</td></tr>
+          <tr><td>R$ 12.000,00</td><td>Nada</td><td>{emReais(TETO)} (teto)</td><td>{emReais(valorDaGuia(TETO))}</td></tr>
+          <tr><td>R$ 5.000,00</td><td>{emReais(TETO)} ou mais</td><td>Zero</td><td>Não emite</td></tr>
+          <tr><td>R$ 1.000,00</td><td>Nada</td><td>{emReais(MINIMO)} (mínimo)</td><td>{emReais(valorDaGuia(MINIMO))}</td></tr></tbody></table>
+      <h3>A clínica ou o hospital descontou 11%. Preciso completar até 20%?</h3>
+      <p>Em regra, não. Quando você presta serviço a uma empresa como pessoa física, ela desconta e recolhe o seu INSS. Você não emite guia sobre esse valor, mas ele conta para o teto. Se o total do mês ficar abaixo do salário mínimo, consulte o contador.</p>
+      <h3>O plano de saúde descontou 11%. É a mesma coisa?</h3>
+      <p>Não. Para médicos e dentistas que atendem clientes de planos, a Receita entende que a contribuição é de 20%. Falta recolher a diferença, respeitado o teto. O ato da Receita não informa o código para esse complemento, então consulte o contador.</p>
+      <h3>Também sou servidor público. Esse salário entra na conta?</h3>
+      <p>Depende de para onde vai o seu desconto:</p>
+      <ul>
+        <li><strong>Previdência própria</strong> do estado, do município ou da União: o salário do cargo não entra na conta e não conta para o teto do INSS. Pelo trabalho por conta própria, você contribui para o INSS normalmente.</li>
+        <li><strong>INSS:</strong> o salário entra na conta, como remuneração que já teve INSS descontado.</li>
+      </ul>
+      <p>Por exemplo: uma médica recebe R$ 10.000,00 do estado, com desconto para a previdência própria, e R$ 3.000,00 de pacientes particulares. O salário base dela é R$ 3.000,00.</p>
+      <h3>Posso contribuir sobre um valor menor do que recebi?</h3>
+      <p>Não por escolha. A contribuição é calculada sobre o que você recebeu no mês, com o mínimo e o teto como limites.</p>
+      <h3>Atendi em um mês e recebi no outro. Qual competência uso?</h3>
+      <p>Use o mês em que você recebeu.</p>
+      <h3>Não recebi nada no mês. Preciso emitir a guia?</h3>
+      <p>Sem remuneração, não há guia a emitir como contribuinte individual. Mas ficar meses sem contribuir pode afetar os seus direitos no INSS. Converse com o contador.</p>
+      <h3>Preenchi errado. E agora?</h3>
+      <p>Se ainda não pagou, descarte a guia e emita outra. Se já pagou, guarde o comprovante e fale com o contador para corrigir.</p>
+      <h3>Tenho vários meses atrasados. O que faço?</h3>
+      <p>Levante o que recebeu e o que já foi descontado em cada mês e converse com o contador antes de emitir. Períodos com mais de cinco anos têm tratamento próprio no INSS.</p>
+      <h3>O INSS que paguei entra no Imposto de Renda?</h3>
+      <p>Sim. A contribuição ao INSS pode ser deduzida na declaração completa. Quem escolhe o desconto simplificado não usa essa dedução. Guarde as guias e os comprovantes.</p>
+    </section>
+
+    <section class="caixa contato">
+      <h2>Ficou com dúvida?</h2>
+      <p>Consulte o seu contador antes de emitir a guia. A Hiper Contábil ajuda você a conferir o valor, o código e os meses em atraso.</p>
+      <p class="guia-acoes"><a class="btn btn-claro" href={linkWhatsApp('Olá! Vim pela página da guia do INSS e quero falar com a Hiper.')} {...externo}>Falar com a Hiper no WhatsApp</a></p>
+      <p class="assina">Hiper Contábil · Contabilidade e Assessoria · Vitória/ES · <a href="https://www.hipercontabil.com.br/emissao-guia-INSS">hipercontabil.com.br/emissao-guia-INSS</a></p>
+    </section>
+    <p class="peq"><strong>Fontes:</strong> INSS (<a href={TABELA_INSS}>valores de {ANO}</a>, <a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-codigos-de-pagamento-de-contribuicao-previdenciaria">códigos</a>, <a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/calculo-da-guia-da-previdencia-social-gps">emissão da GPS</a>, <a href="https://www.gov.br/inss/pt-br/noticias/saiba-como-comprovar-as-remuneracoes-de-prestadores-de-servicos">desconto por empresas</a>), Receita Federal (<a href={ATO_PLANOS}>ADI nº 2/2025</a>, <a href="https://www.normaslegais.com.br/legislacao/In-rfb-2110-2022.htm">IN nº 2.110/2022</a>, <a href="https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/pagamentos-e-parcelamentos/emissao-e-pagamento-de-darf-das-gps-e-dae/calculo-de-contribuicoes-previdenciarias-e-emissao-de-gps/multa-de-mora-sobre-contribuicoes-previdenciarias">multa de mora</a>, <a href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf/p-r-irpf-2026-v1-00-2026-04-23.pdf">Imposto de Renda</a>) e <a href="https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm">Lei nº 8.212/1991</a>. Conteúdo informativo, conferido em 22/12/2026.</p>
+  </div>
+</section>
+</Site>

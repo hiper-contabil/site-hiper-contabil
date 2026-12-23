@@ -6,7 +6,7 @@ import { COM_LOGIN } from '@/lib/versao';
 
 const paginas = [
   '/', '/a-hiper', '/videos', '/blog', ...(COM_LOGIN ? ['/formularios'] : []), '/privacidade', '/modelos', '/contato', '/trabalhe-conosco',
-  ...solucoes.map(s => linkSolucao(s.slug)),
+  ...solucoes.map(s => linkSolucao(s.slug)), '/emissao-guia-INSS',
 ];
 
 export const GET = () => new Response(

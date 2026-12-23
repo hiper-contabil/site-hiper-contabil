@@ -11,7 +11,7 @@ As páginas são HTML pronto, montado pelo Astro. O React entra só nas partes q
 | `src/components/` | Partes das páginas. `ilhas/` são os componentes React; `estrutura/` é cabeçalho, rodapé e barra lateral |
 | `src/layouts/` | Molde comum a todas as páginas |
 | `src/content/nichos/` | Textos das páginas de soluções, um JSON por segmento |
-| `src/data/` | Contatos, lista de soluções e modelos, usados no site inteiro |
+| `src/data/` | Contatos, soluções, ferramentas do menu e modelos, usados no site inteiro |
 | `src/lib/` | Regras e contas, sem tela: fórmulas da calculadora, simulador de IR, ficha de admissão |
 | `src/scripts/` | Scripts pequenos: menu, barra lateral, mapa, busca do blog |
 | `src/styles/` | Estilos |
@@ -58,8 +58,9 @@ npm run check
 - `/formularios`: portal do empregador (ficha de admissão); `/formularios?previa=1` mostra o modelo
 - `/admin`: painel da equipe (Master e usuários restritos por área)
 - `/privacidade`: política de privacidade
-- `/cnpj-tecnico`: passo a passo do CNPJ Técnico. Como a calculadora, não aparece em menu nem no Google: só chega quem recebe o endereço (também abre por `/CNPJtecnico` e variações, em `public/_redirects`). Os prints ficam em `public/assets/img/cnpj-tecnico/`
-- `/calculadora-reforma-tributaria`: calculadora para clientes e para quem quer simular sem se identificar. Não aparece em nenhum menu nem no Google: só chega quem recebe o endereço
+- `/cnpj-tecnico`: passo a passo do CNPJ Técnico. Fica no menu "Ferramentas", mas não aparece no Google (também abre por `/CNPJtecnico` e variações, em `public/_redirects`). Os prints ficam em `public/assets/img/cnpj-tecnico/`
+- `/emissao-guia-INSS`: passo a passo da guia do INSS, com simulador do salário base. Fica no menu "Ferramentas" e aparece no Google (também abre em minúsculas, por `public/_redirects`). Os prints ficam em `public/assets/img/guia-inss/`. **Todo ano**, com a tabela nova do INSS, atualize `ANO`, `MINIMO` e `TETO` em `src/lib/guia-inss.ts` (a página usa esses valores) e confira os textos dos exemplos
+- `/calculadora-reforma-tributaria`: calculadora para clientes e para quem quer simular sem se identificar. Fica no menu "Ferramentas", mas não aparece no Google
 
 ## Publicar só o site, sem login (versão estática)
 

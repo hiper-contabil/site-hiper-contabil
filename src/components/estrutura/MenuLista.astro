@@ -1,0 +1,9 @@
+---
+// Item do menu que abre uma lista de páginas (Soluções e Ferramentas). Abre e fecha em scripts/menu.ts.
+import Icone from '@/components/ui/Icone.astro';
+import type { NomeIcone } from '@/lib/tipos-icone';
+interface Props { nome: string; itens: { endereco: string; titulo: string; resumo: string; icone: NomeIcone }[]; estreita?: boolean }
+const { nome, itens, estreita = false } = Astro.props;
+---
+<div class="nav-sol"><button type="button" aria-expanded="false" aria-haspopup="true">{nome} <Icone nome="setaBaixo" /></button>
+  <div class:list={['mega', estreita && 'mega-peq']}>{itens.map(i => <a href={i.endereco}><Icone nome={i.icone} /><span><strong>{i.titulo}</strong><small>{i.resumo}</small></span></a>)}</div></div>

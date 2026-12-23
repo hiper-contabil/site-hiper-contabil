@@ -1,8 +1,8 @@
 ---
-// Tutorial do CNPJ Técnico. A página só abre pelo endereço: nenhum link do site leva a ela,
-// está fora do sitemap e public/_headers pede aos buscadores para não listá-la.
-import Passo from '@/components/cnpj-tecnico/Passo.astro';
-import Tela from '@/components/cnpj-tecnico/Tela.astro';
+// Tutorial do CNPJ Técnico. Está no menu "Ferramentas", mas fora do sitemap, e public/_headers pede aos
+// buscadores para não listá-la.
+import Passo from '@/components/tutorial/Passo.astro';
+import Tela from '@/components/tutorial/Tela.astro';
 import BotaoWhatsApp from '@/components/ui/BotaoWhatsApp.astro';
 import Icone from '@/components/ui/Icone.astro';
 import Trilha from '@/components/ui/Trilha.astro';
@@ -48,18 +48,18 @@ const RECEITA = 'https://servicos.receitafederal.gov.br/login/?redirectUrl=https
       <li><strong>CPF e senha</strong> do gov.br; ou</li>
       <li><strong>Certificado digital</strong> de pessoa física (e-CPF), em seu próprio nome.</li>
     </ul>
-    <Tela numero={1} alt="Tela de Autenticação da Receita Federal com o botão Entrar com GovBR" largura={1353} altura={570} legenda="Tela de entrada: clique em “Entrar com GovBR”." prioridade />
+    <Tela arquivo="cnpj-tecnico/passo-01" alt="Tela de Autenticação da Receita Federal com o botão Entrar com GovBR" largura={1353} altura={570} legenda="Tela de entrada: clique em “Entrar com GovBR”." prioridade />
   </Passo>
 
   <Passo numero={2} titulo="Escolha “Profissional Liberal”">
     <p>Depois de entrar, aparece a tela <b class="tela">Nova Inscrição no CNPJ</b> com quatro opções.</p>
     <p>No <strong>primeiro quadro, “Profissional Liberal – Autônomo”</strong>, clique em <b class="tela">Inscrever no CNPJ</b>.</p>
-    <Tela numero={2} alt="Tela Nova Inscrição no CNPJ com as quatro categorias" largura={1316} altura={468} legenda="Use sempre o primeiro quadro: Profissional Liberal." />
+    <Tela arquivo="cnpj-tecnico/passo-02" alt="Tela Nova Inscrição no CNPJ com as quatro categorias" largura={1316} altura={468} legenda="Use sempre o primeiro quadro: Profissional Liberal." />
   </Passo>
 
   <Passo numero={3} titulo="Aceite o consentimento">
     <p>Marque a caixinha <b class="tela">Estou ciente e desejo prosseguir com o formulário</b>. Isso permite que o sistema puxe seus dados do CPF automaticamente.</p>
-    <Tela numero={3} alt="Tela de Consentimento com a caixa marcada" largura={1278} altura={418} legenda="Marque a caixinha para o formulário aparecer." />
+    <Tela arquivo="cnpj-tecnico/passo-03" alt="Tela de Consentimento com a caixa marcada" largura={1278} altura={418} legenda="Marque a caixinha para o formulário aparecer." />
   </Passo>
 
   <Passo numero={4} titulo="Informe sua atividade">
@@ -74,14 +74,14 @@ const RECEITA = 'https://servicos.receitafederal.gov.br/login/?redirectUrl=https
         </ul>
       </li>
     </ol>
-    <Tela numero={4} alt="Seção Atividade com Ocupação Médico e formas de atuação marcadas" largura={1201} altura={465} legenda="Exemplo de um médico que atende em consultório, on-line e em outros locais." />
+    <Tela arquivo="cnpj-tecnico/passo-04" alt="Seção Atividade com Ocupação Médico e formas de atuação marcadas" largura={1201} altura={465} legenda="Exemplo de um médico que atende em consultório, on-line e em outros locais." />
   </Passo>
 
   <Passo numero={5} titulo="Preencha seus contatos">
     <p>Informe um <b class="tela">Telefone para contato</b> e um <b class="tela">E-mail</b>. O <strong>telefone celular</strong> é opcional.</p>
     <p>Digite só os números do telefone, com DDD. Use um e-mail que você confere sempre.</p>
     <div class="dica"><span class="tit">Não tem mais telefone fixo?</span>Sem problema: no campo <strong>Telefone para contato</strong>, repita o número do seu celular.</div>
-    <Tela numero={5} alt="Seção Contato com campos de telefone e e-mail" largura={1213} altura={342} legenda="Campos de contato." />
+    <Tela arquivo="cnpj-tecnico/passo-05" alt="Seção Contato com campos de telefone e e-mail" largura={1213} altura={342} legenda="Campos de contato." />
   </Passo>
 
   <Passo numero={6} titulo="Confira o endereço de correspondência">
@@ -90,7 +90,7 @@ const RECEITA = 'https://servicos.receitafederal.gov.br/login/?redirectUrl=https
       <li>Se estiver tudo certo, siga em frente.</li>
       <li>Se estiver errado ou desatualizado, corrija: digite o <strong>CEP</strong> (a cidade e a rua aparecem sozinhas), depois o <strong>Número</strong> e, se tiver, o <strong>Complemento</strong> (apto, sala, bloco).</li>
     </ul>
-    <Tela numero={6} alt="Seção Endereço de Correspondência preenchida" largura={1202} altura={433} legenda="Endereço puxado do CPF (dados fictícios na imagem)." />
+    <Tela arquivo="cnpj-tecnico/passo-06" alt="Seção Endereço de Correspondência preenchida" largura={1202} altura={433} legenda="Endereço puxado do CPF (dados fictícios na imagem)." />
   </Passo>
 
   <Passo numero={7} titulo="Informe o endereço onde você atende">
@@ -100,7 +100,7 @@ const RECEITA = 'https://servicos.receitafederal.gov.br/login/?redirectUrl=https
       <li>Se for <strong>diferente</strong>, digite o <strong>CEP</strong> (estado e cidade aparecem sozinhos), escolha o <strong>Tipo de logradouro</strong> (Rua, Avenida…), e preencha <strong>Logradouro</strong>, <strong>Número</strong>, <strong>Complemento</strong> e <strong>Bairro</strong>.</li>
       <li>O campo <strong>Referência</strong> é opcional.</li>
     </ul>
-    <Tela numero={7} alt="Seção Endereço da atividade em branco" largura={1204} altura={473} legenda="Endereço da atividade: marque a caixinha se for igual ao de correspondência." />
+    <Tela arquivo="cnpj-tecnico/passo-07" alt="Seção Endereço da atividade em branco" largura={1204} altura={473} legenda="Endereço da atividade: marque a caixinha se for igual ao de correspondência." />
   </Passo>
 
   <Passo numero={8} titulo="Marque as declarações e clique em “Revisar inscrição”">
@@ -110,28 +110,28 @@ const RECEITA = 'https://servicos.receitafederal.gov.br/login/?redirectUrl=https
       <li>que o seu registro no conselho de classe está regular.</li>
     </ul>
     <p>Depois, clique no botão azul <b class="tela">Revisar inscrição</b>, no canto direito.</p>
-    <Tela numero={8} alt="Declarações marcadas e botão Revisar inscrição destacado" largura={1239} altura={299} legenda="Marque as duas declarações e clique em “Revisar inscrição” (destaque em vermelho)." />
+    <Tela arquivo="cnpj-tecnico/passo-08" alt="Declarações marcadas e botão Revisar inscrição destacado" largura={1239} altura={299} legenda="Marque as duas declarações e clique em “Revisar inscrição” (destaque em vermelho)." />
   </Passo>
 
   <Passo numero={9} titulo="Confira tudo com calma">
     <p>Vai aparecer a tela <b class="tela">Inscrever Novo CNPJ</b> com um resumo de tudo o que você preencheu.</p>
     <p>Leia com atenção. Se precisar corrigir algo, clique em <b class="tela">Voltar para edição</b>, ajuste e clique de novo em “Revisar inscrição”.</p>
-    <Tela numero={9} alt="Aviso Revise os dados antes de enviar" largura={1248} altura={215} legenda="Tela de revisão." />
+    <Tela arquivo="cnpj-tecnico/passo-09" alt="Aviso Revise os dados antes de enviar" largura={1248} altura={215} legenda="Tela de revisão." />
   </Passo>
 
   <Passo numero={10} titulo="Clique em “Assinar e enviar”" class="longo quebra">
     <p>Com tudo conferido, desça até o final e clique em <b class="tela">Assinar e enviar</b>.</p>
-    <Tela numero={10} alt="Declarações confirmadas e botão Assinar e enviar destacado" largura={1257} altura={332} legenda="Botão “Assinar e enviar” (destaque em vermelho)." />
+    <Tela arquivo="cnpj-tecnico/passo-10" alt="Declarações confirmadas e botão Assinar e enviar destacado" largura={1257} altura={332} legenda="Botão “Assinar e enviar” (destaque em vermelho)." />
     <p>Vai abrir uma <strong>janelinha do gov.br</strong> para a assinatura digital. Siga o que ela pedir (pode ser um código enviado ao seu celular ou uma confirmação no aplicativo gov.br).</p>
     <p>Depois de assinar, essa janelinha mostra uma tela branca com um texto estranho, cheio de códigos. <strong>Parece um erro do sistema, mas não é problema</strong>: a assinatura funcionou normalmente.</p>
     <p>Se aparecer a frase <b class="tela">Assinatura realizada com sucesso</b>, está tudo certo. <strong>Basta fechar a janelinha</strong> no “X” e voltar para a página da Receita.</p>
-    <Tela numero={11} alt="Janela com a mensagem Assinatura realizada com sucesso" largura={1065} altura={648} legenda="Aparência de erro, mas a assinatura deu certo. É só fechar a janelinha." />
+    <Tela arquivo="cnpj-tecnico/passo-11" alt="Janela com a mensagem Assinatura realizada com sucesso" largura={1065} altura={648} legenda="Aparência de erro, mas a assinatura deu certo. É só fechar a janelinha." />
     <div class="dica"><span class="tit">A janelinha não abriu?</span>O navegador pode ter bloqueado. Procure um aviso de “pop-up bloqueado” perto da barra de endereço, clique em “Permitir” e clique de novo em “Assinar e enviar”.</div>
   </Passo>
 
   <Passo numero={11} titulo="Pronto! Guarde o seu número">
     <p>Aparece a tela <b class="tela">Inscrição concluída com sucesso</b>, com o seu número de CNPJ em azul, bem grande.</p>
-    <Tela numero={12} alt="Tela Inscrição concluída com sucesso com o número de inscrição" largura={1035} altura={490} legenda="Tela final com o número de inscrição (dados fictícios na imagem)." class="menor" />
+    <Tela arquivo="cnpj-tecnico/passo-12" alt="Tela Inscrição concluída com sucesso com o número de inscrição" largura={1035} altura={490} legenda="Tela final com o número de inscrição (dados fictícios na imagem)." class="menor" />
     <p>Tire um print (foto da tela) ou anote o <strong>número de inscrição</strong> e o <strong>protocolo</strong> e guarde em lugar seguro.</p>
     <div class="ok"><span class="tit">Importante: a partir de agora, use este CNPJ</span>Por causa da Reforma Tributária:
       <ul>
