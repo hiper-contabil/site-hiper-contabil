@@ -1,0 +1,77 @@
+{
+  "descricao": "Para advogados autônomos, sociedades unipessoais e escritórios que querem organizar honorários e tributos com segurança.",
+  "titulo": "Contabilidade para advogados e escritórios de advocacia",
+  "texto": "Para advogados autônomos, sociedades unipessoais e escritórios que querem organizar honorários e tributos com segurança.",
+  "mensagemWhatsApp": "Olá! Sou advogado(a) e quero falar com um especialista da Hiper.",
+  "foto": {
+    "arquivo": "advocacia.jpg",
+    "alt": "Advogada no escritório"
+  },
+  "publico": [
+    "Advogados autônomos",
+    "Sociedades unipessoais",
+    "Sociedades de advogados",
+    "Escritórios associados",
+    "Peritos e profissionais do Direito"
+  ],
+  "servicos": [
+    {
+      "icone": "calculadora",
+      "titulo": "Pessoa física ou sociedade",
+      "texto": "Comparação entre o carnê-leão e a sociedade unipessoal ou coletiva, com base nos seus honorários."
+    },
+    {
+      "icone": "documentoCheck",
+      "titulo": "Registro na OAB",
+      "texto": "Constituição da sociedade, registro na OAB e CNPJ."
+    },
+    {
+      "icone": "porcentagem",
+      "titulo": "Simples Nacional – Anexo IV",
+      "texto": "Apuração do Simples para a advocacia, incluindo o INSS patronal, que é recolhido à parte."
+    },
+    {
+      "icone": "balanca",
+      "titulo": "Honorários e sucumbência",
+      "texto": "Tratamento fiscal de honorários contratuais, de êxito e de sucumbência, e distribuição aos sócios."
+    },
+    {
+      "icone": "recibo",
+      "titulo": "ISS",
+      "texto": "Avaliação do ISS fixo por profissional para sociedades, quando a legislação do município permite."
+    },
+    {
+      "icone": "grafico",
+      "titulo": "Gestão do escritório",
+      "texto": "Controle de recebimentos, despesas e fluxo de caixa."
+    }
+  ],
+  "pontosDeAtencao": [
+    {
+      "titulo": "Distribuição de lucros",
+      "texto": "Lucros acima de R$ 50 mil por mês para um mesmo sócio passaram a ter retenção de IR em 2026."
+    },
+    {
+      "titulo": "Honorários na pessoa física",
+      "texto": "Valores recebidos como autônomo entram no carnê-leão mensal, com alíquota de até 27,5%."
+    },
+    {
+      "titulo": "Alvarás judiciais",
+      "texto": "O levantamento de alvarás exige atenção ao IR retido e à emissão da nota."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Advogado pode ser MEI?",
+      "resposta": "Não. A advocacia não é permitida no MEI. A alternativa mais simples é a sociedade unipessoal de advocacia, que pode optar pelo Simples Nacional."
+    },
+    {
+      "pergunta": "Sociedade unipessoal compensa?",
+      "resposta": "Para quem tem honorários regulares, costuma reduzir bastante a carga em comparação com o carnê-leão. Fazemos a simulação com os seus números."
+    },
+    {
+      "pergunta": "Como fica a sucumbência na sociedade?",
+      "resposta": "Os honorários de sucumbência podem ser recebidos pela sociedade quando ela está constituída e indicada no processo. Orientamos o melhor tratamento em cada caso."
+    }
+  ]
+}

@@ -1,11 +1,15 @@
-// npm test — testa a API com banco em memória, dados fictícios e Instagram simulado.
+// npm test — monta o site (dist/) e testa a API com banco em memória, dados fictícios e Instagram simulado.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import worker from '../worker/index.js';
 import { abrirBanco, ASSETS, atender } from './local.mjs';
-import { cnpjComDv, validarCnpj, validarCpf, campos, visivel, fichaEmBranco, validarFicha } from '../public/assets/js/ficha-esquema.mjs';
+import { cnpjComDv, validarCnpj, validarCpf, campos, visivel, fichaEmBranco, validarFicha } from '../src/lib/ficha/esquema.ts';
+import { criarContas } from '../src/lib/calculadora/contas.ts';
+import { calcularSalarioBase, MINIMO, TETO, valorDaGuia } from '../src/lib/guia-inss.ts';
+import { lerMascarado, mascararValor } from '../src/lib/mascara-valor.ts';
+import { hashesDosScripts } from '../integracoes/csp.mjs';
 import { formatar } from '../worker/paginas.js';
 import estatica, { LIMITES, origem, contas, defeito, resumo } from '../worker/calculadora.js';
 
@@ -263,16 +267,28 @@ test('servidor sem SEGREDO não cria contas; rota inexistente; erro interno não
   assert.equal(r.s, 500); assert.ok(!JSON.stringify(r.d).includes('segredo interno'));
 });
 
+const arquivos = (pasta, tipo) => readdirSync(pasta, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => tipo.test(f));
+// a política de segurança só aceita script de arquivo, e os das ilhas React pela impressão digital
+function conferirCsp(pasta) {
+  const csp = readFileSync(pasta + '/_headers', 'utf8').match(/script-src ([^;]*)/)[1], hashes = hashesDosScripts(pasta);
+  assert.ok(!/unsafe/.test(csp)); assert.ok(hashes.length > 0);
+  for (const h of hashes) assert.ok(csp.includes(h), h);
+  for (const f of arquivos(pasta, /\.html$/)) assert.ok(!/<[^>]+\son(click|load|error|submit|change|input)=/i.test(readFileSync(pasta + '/' + f, 'utf8')), f + ' tem evento embutido');
+}
+
+test('segurança: os scripts das páginas estão autorizados no _headers', () => conferirCsp('dist'));
+
 test('links internos das páginas existem', async () => {
-  const pub = new URL('../public/', import.meta.url), falhas = [];
-  const htmls = [...readdirSync(pub).filter(f => f.endsWith('.html')).map(f => f), ...readdirSync(new URL('nichos/', pub)).map(f => 'nichos/' + f)];
+  const falhas = [], vistos = new Map(), htmls = arquivos('dist', /\.html$/);
+  assert.ok(htmls.length >= 24);
   const a = ambiente(), c = a.cliente();
   for (const f of htmls) {
-    const t = readFileSync(new URL(f, pub), 'utf8');
+    const t = readFileSync('dist/' + f, 'utf8');
     for (const [, h] of t.matchAll(/(?:href|src)="([^"#?]+)[^"]*"/g)) {
       if (/^(https?:|mailto:|tel:|data:)/.test(h)) continue;
-      const alvo = new URL(h, 'https://site.test/' + f).pathname, r = await c('GET', alvo);
-      if (r.s !== 200) falhas.push(`${f} -> ${h} (${r.s})`);
+      const alvo = new URL(h, 'https://site.test/' + f).pathname;
+      if (!vistos.has(alvo)) vistos.set(alvo, (await c('GET', alvo)).s);
+      if (vistos.get(alvo) !== 200) falhas.push(`${f} -> ${h} (${vistos.get(alvo)})`);
     }
   }
   assert.deepEqual([...new Set(falhas)], []);
@@ -297,14 +313,17 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     const r = await gerar({ saida, banco, clientes });
     assert.equal(r.capas, 1);
     assert.equal(r.videos, 88); assert.equal(r.destaques, 6); assert.equal(r.posts, 1);
-    for (const f of ['admin.html', 'formularios.html', 'assets/js/painel.mjs']) assert.ok(!existsSync(join(saida, f)), f);
+    for (const f of ['admin.html', 'formularios.html']) assert.ok(!existsSync(join(saida, f)), f);
+    assert.deepEqual(arquivos(join(saida, '_astro'), /Painel|Portal|portal/), []);
+    conferirCsp(saida);
     const A = criarAssets(saida), pegar = async u => { const x = await A.fetch(new Request('https://site.test' + u)); return { s: x.status, t: await x.text(), h: x.headers }; };
     const dados = JSON.parse((await pegar('/assets/dados/conteudo.json')).t);
     assert.equal(dados.videos.length, 88);
     assert.equal(dados.videos.find(v => v.url.includes('Ddogr88xvN2')).capa, '/assets/img/capas/Ddogr88xvN2.jpg');
     assert.equal((await pegar('/assets/img/capas/Ddogr88xvN2.jpg')).s, 200);
     assert.ok(dados.videos.every(v => !v.capa || v.capa.startsWith('/assets/img/capas/')));
-    assert.ok((await pegar('/assets/js/conteudo.js')).t.includes('"/assets/dados/conteudo.json"'));
+    const js = arquivos(join(saida, '_astro'), /\.js$/).map(f => readFileSync(join(saida, '_astro', f), 'utf8')).join('');
+    assert.ok(js.includes('/assets/dados/conteudo.json')); assert.ok(!/api\/(conteudo|painel|equipe|empresa)/.test(js));
     assert.ok((await pegar('/blog')).t.includes('href="/blog/hiper-ganha-premio-pqc"'));
     assert.equal((await pegar('/blog/hiper-ganha-premio-pqc')).s, 200);
     assert.equal((await pegar('/blog/nao-existe')).s, 404);
@@ -343,14 +362,15 @@ test('versão estática: sem login, com vídeos e blog fixos e links funcionando
     writeFileSync(arq, '\uFEFF' + JSON.stringify({ ...ficticio, cbs: 9.3 }, null, 2)); assert.equal((await api()).d.cbs, 9.3);
     writeFileSync(arq, '{"versao": 2,,}'); assert.equal((await api()).s, 503); assert.match((await api(consulta)).d.erro, /erro de digitação/);
     rmSync(arq); assert.match((await api()).d.erro, /não encontrado/);
-    const falhas = [];
+    const falhas = [], vistos = new Map();
     for (const f of readdirSync(saida, { recursive: true }).map(x => x.split('\\').join('/')).filter(x => x.endsWith('.html'))) {
       const t = readFileSync(join(saida, f), 'utf8');
       if (/href="\/(formularios|admin)\b/.test(t)) falhas.push(f + ' tem link para página com login');
       for (const [, h] of t.matchAll(/(?:href|src)="([^"#?]+)[^"]*"/g)) {
         if (/^(https?:|mailto:|tel:|data:)/.test(h)) continue;
-        const alvo = new URL(h, 'https://site.test/' + f).pathname, x = await pegar(alvo);
-        if (x.s !== 200) falhas.push(`${f} -> ${h} (${x.s})`);
+        const alvo = new URL(h, 'https://site.test/' + f).pathname;
+        if (!vistos.has(alvo)) vistos.set(alvo, (await pegar(alvo)).s);
+        if (vistos.get(alvo) !== 200) falhas.push(`${f} -> ${h} (${vistos.get(alvo)})`);
       }
     }
     assert.deepEqual([...new Set(falhas)], []);
@@ -471,28 +491,61 @@ test('calculadora versão 3: confere o código e bloqueia o CNPJ depois de 8 err
   }
 });
 
+test('calculadora: o código do navegador abre só a própria empresa, nos formatos 2 e 3', async t => {
+  const sha = async b => Buffer.from(await crypto.subtle.digest('SHA-256', b)), txt = s => new TextEncoder().encode(s);
+  const pbkdf2 = async (m, bits, p) => Buffer.from(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: Buffer.from(p.sal, 'base64'), iterations: p.iteracoes, hash: 'SHA-256' }, await crypto.subtle.importKey('raw', m, 'PBKDF2', false, ['deriveBits']), bits));
+  const { p: v2 } = await comCalculadora(), v3 = { ...v2, versao: 3, itens: {} };
+  for (const [cnpj, codigo, dados] of [[CNPJ1, '123', A1], [CNPJ2, '7', B1]]) {
+    const A = await pbkdf2(txt('cnpj|' + cnpj), 256, v3), B = await pbkdf2(Buffer.concat([A, txt('|' + codigo)]), 384, v3), iv = randomBytes(12);
+    const id = (await sha(Buffer.concat([txt('id'), A]))).subarray(0, 16).toString('hex'), chave = await crypto.subtle.importKey('raw', B.subarray(16, 48), 'AES-GCM', false, ['encrypt']);
+    v3.itens[id] = { i: b64(iv), c: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, chave, txt(JSON.stringify(dados)))), v: await resumo(B.subarray(0, 16).toString('hex')) };
+  }
+  const original = globalThis.fetch; t.after(() => { globalThis.fetch = original; });
+  for (const p of [v2, v3]) {
+    assert.equal(defeito(p), null); contas.clear();
+    const enviados = [];
+    globalThis.fetch = (u, o = {}) => { enviados.push(o.body || ''); return estatica.fetch(new Request('https://site.test' + u, { ...o, headers: { ...o.headers, Origin: 'https://site.test', 'cf-connecting-ip': '203.0.113.9' } }), { ASSETS, CALCULADORA: () => JSON.stringify(p) }); };
+    const { abrirRegistro } = await import('../src/lib/calculadora/cadastro.ts?formato=' + p.versao); // cópia nova a cada formato
+    assert.deepEqual(await abrirRegistro(CNPJ1, '00123'), A1); assert.deepEqual(await abrirRegistro(CNPJ2, '7'), B1);
+    assert.equal(await abrirRegistro(CNPJ1, '7'), null); assert.equal(await abrirRegistro(CNPJ2, '123'), null);
+    assert.ok(!enviados.some(x => x.includes(CNPJ1) || x.includes(CNPJ2)), 'o CNPJ não sai do navegador');
+  }
+});
+
 test('calculadora: em 2027 o ISS fica fora da base da CBS e do IBS', () => {
-  const js = readFileSync('public/assets/js/calculadora-reforma.js', 'utf8'), a = js.indexOf('function c2026Total'), b = js.indexOf('/* ---------- etiqueta');
-  assert.ok(a > 0 && b > a);
   const perto = (x, y) => assert.ok(Math.abs(x - y) < 0.005, `${x} deveria ser ${y}`);
   for (const [pc, reducao, i] of [[3.65, 0, 0.02], [9.25, 60, 0.05], [3.65, 70, 0]]) {
-    const r = 1 - reducao / 100, f = new Function('empresa', 'aliqCbs', 'aliqIbs', js.slice(a, b) + '; return { c2026Total, c2027Total, c2027Liq };')({ pc }, () => 10.4 * r, () => 0.1 * r);
-    const x = f.c2027Liq(f.c2026Total(10000, i).liq, i), servico = x.total - x.cbs - x.ibs;
-    perto(x.liq, 10000 * (1 - pc / 100 - i));  // o que fica para a empresa não muda
+    const r = 1 - reducao / 100, f = criarContas({ pc, cbs: 10.4 * r, ibs: 0.1 * r });
+    const x = f.novaParaSobrar(f.hoje(10000, i).liquido, i), servico = x.total - x.cbs - x.ibs;
+    perto(x.liquido, 10000 * (1 - pc / 100 - i));  // o que fica para a empresa não muda
     perto(x.iss, servico * i);                 // ISS só sobre o serviço
     perto(x.cbs, (servico - x.iss) * 0.104 * r); perto(x.ibs, (servico - x.iss) * 0.001 * r);
-    perto(f.c2027Total(x.total, i).liq, x.liq); // ida e volta
+    perto(f.nova(x.total, i).liquido, x.liquido); // ida e volta
   }
-  const f = new Function('empresa', 'aliqCbs', 'aliqIbs', js.slice(a, b) + '; return c2027Liq(9800, 0.02);')({ pc: 3.65 }, () => 10.4, () => 0.1);
+  const f = criarContas({ pc: 3.65, cbs: 10.4, ibs: 0.1 }).novaParaSobrar(9800, 0.02);
   perto(f.iss, 200); perto(f.cbs, 1019.2); perto(f.ibs, 9.8); perto(f.total, 11029); // serviço de R$ 10.000
 });
 
 test('menu Ferramentas: em todas as páginas, antes de Contato, com a calculadora, o CNPJ Técnico e a guia do INSS', () => {
-  const paginas = readdirSync('public', { recursive: true }).filter(x => x.endsWith('.html')).map(f => [f, readFileSync('public/' + f, 'utf8')]).filter(([, h]) => h.includes('id="menu-principal"'));
+  const paginas = arquivos('dist', /\.html$/).map(f => [f, readFileSync('dist/' + f, 'utf8')]).filter(([, h]) => h.includes('id="menu-principal"'));
   assert.ok(paginas.length > 20);
   for (const [f, h] of paginas) {
     const menu = h.slice(h.indexOf('id="menu-principal"'), h.indexOf('</nav>', h.indexOf('id="menu-principal"')));
     const ordem = ['href="/blog"', '>Ferramentas ', 'href="/calculadora-reforma-tributaria"', 'href="/cnpj-tecnico"', 'href="/emissao-guia-INSS"', 'href="/contato"'].map(x => menu.indexOf(x));
     assert.ok(ordem.every((p, i) => p > (i ? ordem[i - 1] : -1)), f + ' -> ' + ordem);
   }
+});
+
+test('guia do INSS: salário base com teto, mínimo e INSS já descontado', () => {
+  const conta = (...v) => { const r = calcularSalarioBase(...v); return r && [r.base, r.titulo.slice(0, 8), r.linhas.length]; };
+  assert.equal(conta(0, 0, 5000), null);
+  assert.deepEqual(conta(3000, 0, 0), [3000, 'Digite e', 4]);
+  assert.deepEqual(conta(10000, 2000, 0), [TETO, 'Digite e', 4]);      // passa do teto
+  assert.deepEqual(conta(5000, 0, 6000), [2475.55, 'Digite e', 6]);    // só o que ainda cabe
+  assert.deepEqual(conta(5000, 0, TETO), [null, 'Não há g', 4]);       // teto já atingido
+  assert.deepEqual(conta(1000, 0, 0), [MINIMO, 'Digite e', 4]);        // sobe para o mínimo
+  assert.deepEqual(conta(500, 0, 500), [null, 'Consulte', 4]);
+  assert.equal(valorDaGuia(2475.55), 495.11); assert.equal(valorDaGuia(TETO), 1695.11); assert.equal(valorDaGuia(MINIMO), 324.2);
+  assert.deepEqual(['3000', '3000,5', '0012', 'R$ 1.234.567,891', ',5', 'abc'].map(t => mascararValor(t)), ['3.000', '3.000,5', '12', '1.234.567,89', '0,5', '']);
+  assert.equal(mascararValor('3000', true), '3.000,00'); assert.equal(lerMascarado('8.475,55'), 8475.55); assert.equal(lerMascarado(''), 0);
 });

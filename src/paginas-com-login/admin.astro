@@ -1,0 +1,8 @@
+---
+import Painel from '@/components/ilhas/painel/Painel';
+import Base from '@/layouts/Base.astro';
+import estilo from '@/styles/portal.css?url';
+---
+<Base estilo={estilo} titulo="Área restrita" robots="noindex, nofollow" interna class="painel">
+  <main class="wrap" id="painel"><Painel client:only="react"><p class="nota" role="status" slot="fallback">Verificando acesso…</p></Painel></main>
+</Base>

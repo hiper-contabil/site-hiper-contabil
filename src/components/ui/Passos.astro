@@ -1,0 +1,7 @@
+---
+interface Props { itens: { titulo: string; texto: string }[]; class?: string; style?: string }
+const { itens, class: classe, style } = Astro.props;
+---
+<ol class:list={['passos', classe]} style={style}>
+  {itens.map(({ titulo, texto }) => <li><div><strong>{titulo}</strong><span>{texto}</span></div></li>)}
+</ol>

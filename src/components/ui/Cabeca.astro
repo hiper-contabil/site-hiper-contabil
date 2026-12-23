@@ -1,0 +1,6 @@
+---
+// Título de seção: chamada pequena, título e texto opcional (slot).
+interface Props { chamada: string; titulo?: string; style?: string }
+const { chamada, titulo, style } = Astro.props;
+---
+<div class="cabeca" style={style}><span class="eyebrow">{chamada}</span>{titulo && <h2>{titulo}</h2>}{Astro.slots.has('default') && <p><slot /></p>}</div>

@@ -1,0 +1,7 @@
+---
+// Chamada pequena e título de um bloco (fora do cabeçalho de seção, que é o Cabeca).
+interface Props { chamada: string; titulo: string }
+const { chamada, titulo } = Astro.props;
+---
+<span class="eyebrow">{chamada}</span>
+<h2 class="titulo-secao">{titulo}</h2>

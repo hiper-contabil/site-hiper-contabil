@@ -1,0 +1,22 @@
+---
+import Icone from '@/components/ui/Icone.astro';
+import { contato, externo, linkWhatsApp, mapas, PORTAL_CLIENTE, redes } from '@/data/contato';
+import { LINK_FICHA } from '@/lib/versao';
+---
+<div class="topbar"><div class="wrap">
+  <div class="topbar-grupo">
+    <span class="topbar-rotulo">Siga-nos nas redes sociais</span>
+    <a href={redes.instagram} {...externo} aria-label="Instagram"><Icone nome="instagram" /></a>
+    <a href={redes.facebook} {...externo} aria-label="Facebook"><Icone nome="facebook" /></a>
+    <a href={redes.youtube} {...externo} aria-label="YouTube"><Icone nome="youtube" /></a>
+    <a href={mapas.google} {...externo} title="Abrir no Google Maps"><Icone nome="pino" />Vitória/ES</a>
+    <a href={mapas.waze} {...externo} title="Abrir no Waze" aria-label="Abrir endereço no Waze"><Icone nome="waze" /></a>
+  </div>
+  <div class="topbar-grupo">
+    <a href={contato.telefoneLink} aria-label={`Ligar para ${contato.telefone}`} title={`Ligar para ${contato.telefone}`}><Icone nome="telefone" /></a>
+    <a href={linkWhatsApp()} {...externo}><Icone nome="whatsapp" />{contato.telefone}</a>
+    <a href="/trabalhe-conosco"><Icone nome="maleta" />Trabalhe conosco</a>
+    <a href={LINK_FICHA}><Icone nome="ficha" />Ficha de admissão</a>
+    <a class="cliente" href={PORTAL_CLIENTE} {...externo}><Icone nome="cadeado" />Portal do Cliente</a>
+  </div>
+</div></div>

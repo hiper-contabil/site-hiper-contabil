@@ -1,0 +1,80 @@
+{
+  "descricao": "Transparência, prestação de contas e conformidade para entidades sem fins lucrativos. O terceiro setor é uma das nossas áreas de especialidade.",
+  "selo": "Especialidade",
+  "titulo": "Contabilidade para ONGs, associações e sindicatos",
+  "texto": "Transparência, prestação de contas e conformidade para entidades sem fins lucrativos. O terceiro setor é uma das nossas áreas de especialidade.",
+  "mensagemWhatsApp": "Olá! Represento uma entidade (ONG/associação/sindicato) e quero falar com a Hiper.",
+  "foto": {
+    "arquivo": "ongs-sindicatos.jpg",
+    "alt": "Voluntários ou reunião de associação"
+  },
+  "publico": [
+    "ONGs",
+    "Associações",
+    "Sindicatos",
+    "Fundações",
+    "Entidades religiosas",
+    "Associações esportivas",
+    "Entidades de saúde e educação"
+  ],
+  "servicos": [
+    {
+      "icone": "livro",
+      "titulo": "Contabilidade do terceiro setor",
+      "texto": "Escrituração conforme a ITG 2002, com demonstrações que mostram a origem e a aplicação dos recursos."
+    },
+    {
+      "icone": "documento",
+      "titulo": "Prestação de contas",
+      "texto": "Relatórios para associados, conselhos, assembleias e órgãos públicos."
+    },
+    {
+      "icone": "instituicao",
+      "titulo": "Parcerias com o poder público",
+      "texto": "Apoio na execução e na prestação de contas de termos de colaboração e de fomento (Lei 13.019/2014)."
+    },
+    {
+      "icone": "escudo",
+      "titulo": "Imunidade e isenção",
+      "texto": "Acompanhamento dos requisitos para a entidade manter a imunidade e as isenções tributárias."
+    },
+    {
+      "icone": "pessoaCheck",
+      "titulo": "Folha e voluntariado",
+      "texto": "Folha de pagamento, eSocial e termos de voluntariado em ordem."
+    },
+    {
+      "icone": "documentoCheck",
+      "titulo": "Atas e estatuto",
+      "texto": "Apoio no registro de atas, alterações de estatuto e eleição de diretoria."
+    }
+  ],
+  "pontosDeAtencao": [
+    {
+      "titulo": "Obrigações acessórias",
+      "texto": "Entidades sem fins lucrativos também entregam ECD, ECF, DCTFWeb, EFD-Reinf e outras declarações."
+    },
+    {
+      "titulo": "Certificação CEBAS",
+      "texto": "Para entidades de saúde, educação e assistência social, orientamos sobre a certificação e as contrapartidas."
+    },
+    {
+      "titulo": "Transparência",
+      "texto": "Contas claras fortalecem a confiança de associados, doadores e parceiros."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Entidade sem fins lucrativos paga imposto?",
+      "resposta": "Depende da natureza da entidade e do cumprimento de requisitos legais. Muitas têm imunidade ou isenção dos tributos sobre a renda, mas continuam com obrigações sobre a folha e declarações a entregar."
+    },
+    {
+      "pergunta": "Sindicatos têm uma contabilidade diferente?",
+      "resposta": "Seguem as normas das entidades sem fins lucrativos, com atenção às contribuições, à prestação de contas para a categoria e às assembleias."
+    },
+    {
+      "pergunta": "Vocês ajudam a abrir uma associação?",
+      "resposta": "Sim. Orientamos sobre estatuto, ata de fundação, registro em cartório e CNPJ."
+    }
+  ]
+}

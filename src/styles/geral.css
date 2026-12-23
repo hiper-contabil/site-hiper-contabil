@@ -1,0 +1,3 @@
+/* Estilo de todas as páginas. O das páginas com visual próprio vem depois (prop "estilo" do layout). */
+@import './site.css';
+@import './estrutura.css';

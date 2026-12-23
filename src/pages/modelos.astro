@@ -1,0 +1,18 @@
+---
+import Modelos from '@/components/ilhas/Modelos';
+import ChamadaFinal from '@/components/secoes/ChamadaFinal.astro';
+import HeroSimples from '@/components/secoes/HeroSimples.astro';
+import Icone from '@/components/ui/Icone.astro';
+import Site from '@/layouts/Site.astro';
+import { COM_LOGIN } from '@/lib/versao';
+---
+<Site titulo="Modelos de Documentos" descricao="Modelos de documentos para baixar: requerimento de isenção de IR, RPA, checklists de IRPF e abertura de empresa, fluxo de caixa e mais.">
+  <HeroSimples trilha="Modelos de documentos" titulo="Modelos de documentos" texto="Recibos, checklists, requerimentos e planilhas prontos para baixar e preencher. Se precisar de ajuda para usar algum modelo, fale com a nossa equipe." />
+  <section class="secao" style="padding-top:24px"><div class="wrap">
+    <Modelos client:load>
+      {COM_LOGIN && <a class="faixa-ficha" href="/formularios"><span class="ico-box"><Icone nome="ficha" /></span><span><strong>Prefere preencher online?</strong><span>Envie a ficha de admissão pelo site, salve em etapas e acompanhe a análise da equipe.</span></span><span class="btn btn-wa btn-peq">Abrir ficha online</span></a>}
+    </Modelos>
+    <p class="nota" style="margin-top:22px">Os modelos são uma base de referência. Antes de assinar ou enviar, revise as informações com a equipe da Hiper.</p>
+  </div></section>
+  <ChamadaFinal titulo="Não encontrou o documento que precisa?" texto="Peça pelo WhatsApp e nossa equipe envia o modelo certo para o seu caso." mensagem="Olá! Preciso de um modelo de documento." />
+</Site>

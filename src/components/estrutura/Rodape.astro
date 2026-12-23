@@ -1,0 +1,39 @@
+---
+import Icone from '@/components/ui/Icone.astro';
+import { contato, externo, linkWhatsApp, mapas, PORTAL_CLIENTE, redes } from '@/data/contato';
+import { linkSolucao, solucoesRodape } from '@/data/solucoes';
+import { COM_LOGIN, LINK_FICHA } from '@/lib/versao';
+---
+<footer class="rodape">
+  <div class="wrap">
+    <div>
+      <a href="/" aria-label="Hiper Contábil — página inicial"><img src="/assets/img/logo-hiper-branco.png" alt="Hiper Contábil" width="667" height="289"></a>
+      <p>Contabilidade e assessoria em Vitória/ES há mais de 20 anos. Mais de 300 clientes no Espírito Santo e em outros estados.</p>
+      <div class="redes">
+        <a href={redes.instagram} {...externo} aria-label="Instagram"><Icone nome="instagram" /></a>
+        <a href={redes.facebook} {...externo} aria-label="Facebook"><Icone nome="facebook" /></a>
+        <a href={redes.youtube} {...externo} aria-label="YouTube"><Icone nome="youtube" /></a>
+        <a href={linkWhatsApp()} {...externo} aria-label="WhatsApp"><Icone nome="whatsapp" /></a>
+      </div>
+    </div>
+    <div><h4>Soluções</h4><ul>{solucoesRodape.map(s => <li><a href={linkSolucao(s.slug)}>{s.titulo}</a></li>)}</ul></div>
+    <div><h4>Institucional</h4><ul>
+      <li><a href="/a-hiper">A Hiper</a></li>
+      <li><a href="/videos">Mídias</a></li>
+      <li><a href="/blog">Blog e comunicados</a></li>
+      <li><a href={LINK_FICHA}>{COM_LOGIN ? 'Ficha de admissão online' : 'Ficha de admissão (modelo)'}</a></li>
+      <li><a href="/modelos">Modelos de documentos</a></li>
+      <li><a href="/contato">Contato</a></li>
+      <li><a href="/trabalhe-conosco">Trabalhe conosco</a></li>
+      <li><a href={PORTAL_CLIENTE} {...externo}>Portal do Cliente</a></li>
+    </ul></div>
+    <div><h4>Contato</h4><ul>
+      <li class="contato-linha"><Icone nome="telefone" /><a href={contato.telefoneLink}>{contato.telefone}</a></li>
+      <li class="contato-linha"><Icone nome="whatsapp" /><a href={linkWhatsApp()} {...externo}>{contato.telefone}</a></li>
+      <li class="contato-linha"><Icone nome="email" /><a href={`mailto:${contato.email}`}>{contato.email}</a></li>
+      <li class="contato-linha"><Icone nome="pino" /><span>Rua Francisco Rubim, 269 – Loja 01<br>Bento Ferreira, Vitória – ES · CEP 29050-680</span></li>
+      <li class="contato-linha"><Icone nome="waze" /><a href={mapas.waze} {...externo}>Ir com o Waze</a></li>
+    </ul></div>
+  </div>
+  <div class="rodape-base"><div class="wrap"><span>© <span id="ano">{new Date().getFullYear()}</span> Hiper Contábil — Contabilidade e Assessoria. Todos os direitos reservados.</span><span class="rodape-links"><a href="/privacidade">Política de privacidade</a>{COM_LOGIN && <a href="/admin" rel="nofollow">Área restrita</a>}<span>Vitória · Espírito Santo</span></span></div></div>
+</footer>

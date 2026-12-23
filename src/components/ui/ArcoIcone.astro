@@ -1,0 +1,7 @@
+---
+// Quadro com o arco da marca e um ícone grande no meio.
+import Icone from './Icone.astro';
+import type { NomeIcone } from '@/lib/tipos-icone';
+interface Props { icone: NomeIcone }
+---
+<div class="quadrado"><svg class="arco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M85.52 25.37 A40 40 0 1 0 85.52 74.63 L73.70 65.39 A25 25 0 1 1 73.70 34.61 Z"/></svg><Icone nome={Astro.props.icone} class="ico-grande" /></div>

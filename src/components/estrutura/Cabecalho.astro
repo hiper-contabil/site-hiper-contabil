@@ -1,0 +1,32 @@
+---
+import MenuLista from './MenuLista.astro';
+import Icone from '@/components/ui/Icone.astro';
+import { externo, linkWhatsApp, PORTAL_CLIENTE } from '@/data/contato';
+import { ferramentas } from '@/data/ferramentas';
+import { linkSolucao, solucoes } from '@/data/solucoes';
+import { COM_LOGIN, LINK_FICHA } from '@/lib/versao';
+
+// página aberta: marca o item do menu
+const caminho = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
+const marca = (href: string) => ({ href, 'aria-current': caminho === href ? ('page' as const) : undefined });
+---
+<header class="site-header"><div class="wrap">
+  <a class="marca" href="/" aria-label="Hiper Contábil — página inicial"><img src="/assets/img/logo-hiper.png" alt="Hiper Contábil — Contabilidade e Assessoria" width="667" height="289"></a>
+  <nav class="nav" id="menu-principal" aria-label="Principal">
+    <a {...marca('/')}>Início</a>
+    <a {...marca('/a-hiper')}>A Hiper</a>
+    <MenuLista nome="Soluções" itens={solucoes.map(s => ({ ...s, endereco: linkSolucao(s.slug) }))} />
+    <a {...marca('/videos')}>Mídias</a>
+    <a {...marca('/blog')}>Blog</a>
+    <MenuLista nome="Ferramentas" itens={ferramentas} estreita />
+    <a {...marca('/contato')}>Contato</a>
+    <a class="so-mobile" {...marca('/trabalhe-conosco')}>Trabalhe conosco</a>
+    <a class="so-mobile" href={LINK_FICHA}>{COM_LOGIN ? 'Ficha de admissão online' : 'Ficha de admissão'}</a>
+    <a class="so-mobile" href={PORTAL_CLIENTE} {...externo}>Portal do Cliente</a>
+  </nav>
+  <div class="nav-cta">
+    <a class="btn btn-wa btn-peq" href={linkWhatsApp()} {...externo} aria-label="Fale no WhatsApp" title="Fale no WhatsApp"><Icone nome="whatsapp" /></a>
+    <button class="menu-btn" type="button" aria-label="Abrir menu" aria-controls="menu-principal" aria-expanded="false"><Icone nome="menu" class="ico-abrir" /><Icone nome="fechar" class="ico-fechar" /></button>
+  </div>
+</div></header>
+<script>import '@/scripts/menu';</script>

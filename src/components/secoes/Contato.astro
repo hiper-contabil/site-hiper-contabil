@@ -1,0 +1,26 @@
+---
+// QR code do WhatsApp, telefone, e-mail, endereço, redes e mapa.
+import BotaoWhatsApp from '@/components/ui/BotaoWhatsApp.astro';
+import Icone from '@/components/ui/Icone.astro';
+import { contato, externo, redes } from '@/data/contato';
+import Mapa from './Mapa.astro';
+---
+<div class="contato-grade">
+  <div class="cartao-qr">
+    <h3>WhatsApp da Hiper</h3>
+    <img class="qr" src="/assets/img/qrcode-whatsapp.svg" alt="QR code para conversar com a Hiper Contábil no WhatsApp" width="220" height="220">
+    <span class="numero">{contato.telefone}</span>
+    <p>Atendimento pelo WhatsApp Business, de segunda a sexta, em horário comercial.</p>
+    <BotaoWhatsApp class="btn btn-claro">Abrir conversa</BotaoWhatsApp>
+  </div>
+  <div class="contato-dir">
+    <div class="infos">
+      <div class="info"><span class="ico-box"><Icone nome="telefone" /></span><div><small>Telefone</small><a class="forte" href={contato.telefoneLink}>{contato.telefone}</a></div></div>
+      <div class="info"><span class="ico-box"><Icone nome="email" /></span><div><small>E-mail</small><a class="forte" href={`mailto:${contato.email}`}>{contato.email}</a></div></div>
+      <div class="info"><span class="ico-box"><Icone nome="pino" /></span><div><small>Endereço</small><strong>Rua Francisco Rubim, 269 – Loja 01</strong><div>Bento Ferreira, Vitória – ES · CEP 29050-680</div></div></div>
+      <div class="info"><span class="ico-box"><Icone nome="instagram" /></span><div><small>Redes sociais</small>
+        <div class="redes"><a href={redes.instagram} {...externo}><Icone nome="instagram" />@hiper.contabil</a><a href={redes.facebook} {...externo}><Icone nome="facebook" />Facebook</a><a href={redes.youtube} {...externo}><Icone nome="youtube" />YouTube</a></div></div></div>
+    </div>
+    <Mapa />
+  </div>
+</div>

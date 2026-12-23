@@ -1,0 +1,7 @@
+---
+import Icone from './Icone.astro';
+import { externo, linkWhatsApp } from '@/data/contato';
+interface Props { mensagem?: string; class?: string }
+const { mensagem, class: classe = 'btn btn-wa' } = Astro.props;
+---
+<a class={classe} href={linkWhatsApp(mensagem)} {...externo}><Icone nome="whatsapp" /><slot>Fale com um especialista</slot></a>

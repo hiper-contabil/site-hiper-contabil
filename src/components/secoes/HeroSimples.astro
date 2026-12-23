@@ -1,0 +1,12 @@
+---
+// Topo de página só com texto. O slot recebe botões, se houver.
+import Trilha from '@/components/ui/Trilha.astro';
+interface Props { trilha: string; titulo: string; texto: string }
+const { trilha, titulo, texto } = Astro.props;
+---
+<section class="nicho-hero" style="padding-bottom:24px"><div class="wrap" style="grid-template-columns:1fr"><div>
+  <Trilha itens={[trilha]} />
+  <h1>{titulo}</h1>
+  <p class="lead">{texto}</p>
+  {Astro.slots.has('default') && <div class="acoes"><slot /></div>}
+</div></div></section>

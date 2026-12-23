@@ -1,0 +1,28 @@
+---
+import FormularioCurriculo from '@/components/ilhas/FormularioCurriculo';
+import Hero from '@/components/secoes/Hero.astro';
+import ArcoIcone from '@/components/ui/ArcoIcone.astro';
+import Chamada from '@/components/ui/Chamada.astro';
+import ListaCheck from '@/components/ui/ListaCheck.astro';
+import Site from '@/layouts/Site.astro';
+
+const motivos = [
+  'Mais de 20 anos de mercado e mais de 300 clientes',
+  'Contato com saúde, terceiro setor, construção, holdings e outros segmentos',
+  'Incentivo a cursos e atualização, como a Reforma Tributária',
+  'Escritório em Bento Ferreira, Vitória/ES',
+];
+---
+<Site titulo="Trabalhe Conosco" descricao="Envie seu currículo para a Hiper Contábil, escritório de contabilidade em Vitória/ES.">
+  <Hero trilha={['Trabalhe conosco']} titulo="Trabalhe na Hiper" texto="Buscamos pessoas que gostam de aprender, de resolver problemas e de atender bem. Aqui você trabalha com clientes de diversos segmentos e conta com incentivo à qualificação contínua.">
+    <ArcoIcone icone="maleta" slot="midia" />
+  </Hero>
+  <section class="secao papel"><div class="wrap dividido">
+    <div>
+      <Chamada chamada="Por que a Hiper" titulo="Uma equipe que cresce junto" />
+      <ListaCheck itens={motivos} />
+      <p class="nota">Seu currículo fica no nosso banco de talentos e é considerado nas próximas vagas compatíveis com o seu perfil.</p>
+    </div>
+    <FormularioCurriculo client:load />
+  </div></section>
+</Site>

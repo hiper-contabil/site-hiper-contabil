@@ -1,0 +1,79 @@
+{
+  "descricao": "Para pequenas e médias empresas de comércio, serviços e indústria que querem pagar o imposto certo e crescer com segurança.",
+  "titulo": "Contabilidade para empresas do Simples Nacional",
+  "texto": "Para pequenas e médias empresas de comércio, serviços e indústria que querem pagar o imposto certo e crescer com segurança.",
+  "mensagemWhatsApp": "Olá! Minha empresa é do Simples Nacional e quero falar com um especialista da Hiper.",
+  "foto": {
+    "arquivo": "simples-nacional.jpg",
+    "alt": "Pequeno empresário no seu negócio"
+  },
+  "publico": [
+    "Comércio",
+    "Prestadores de serviço",
+    "Indústria",
+    "Microempresas",
+    "Empresas de pequeno porte",
+    "MEI em crescimento"
+  ],
+  "servicos": [
+    {
+      "icone": "calculadora",
+      "titulo": "Apuração do DAS",
+      "texto": "Cálculo mensal com a segregação correta de receitas, substituição tributária e retenções, para não pagar imposto a mais."
+    },
+    {
+      "icone": "busca",
+      "titulo": "Revisão de enquadramento",
+      "texto": "Conferimos anexos, CNAEs e Fator R. Erros de enquadramento costumam gerar pagamento em excesso."
+    },
+    {
+      "icone": "tendencia",
+      "titulo": "De MEI para ME",
+      "texto": "Transição planejada para quem passou ou vai passar do limite do MEI."
+    },
+    {
+      "icone": "pessoaCheck",
+      "titulo": "Departamento pessoal",
+      "texto": "Folha, pró-labore, férias, rescisões e eSocial."
+    },
+    {
+      "icone": "calendario",
+      "titulo": "Obrigações acessórias",
+      "texto": "PGDAS-D, DEFIS, DCTFWeb e demais entregas no prazo."
+    },
+    {
+      "icone": "grafico",
+      "titulo": "Planejamento de regime",
+      "texto": "Simulação anual entre Simples Nacional, Lucro Presumido e Lucro Real."
+    }
+  ],
+  "fatorR": true,
+  "pontosDeAtencao": [
+    {
+      "titulo": "Sublimite e limite anual",
+      "texto": "Acima de R$ 3,6 milhões, ICMS e ISS saem do DAS. O limite do Simples é de R$ 4,8 milhões por ano."
+    },
+    {
+      "titulo": "Imposto pago a mais",
+      "texto": "Produtos com substituição tributária ou monofásicos tributados em duplicidade podem ser recuperados dos últimos 5 anos."
+    },
+    {
+      "titulo": "Reforma Tributária",
+      "texto": "A Reforma muda a relação do Simples com o IBS e a CBS. Avaliamos o melhor caminho para a sua empresa."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Minha empresa pode estar pagando imposto a mais?",
+      "resposta": "É comum, principalmente no comércio com produtos de substituição tributária ou monofásicos, e em serviços com enquadramento errado. Fazemos a revisão e, quando há pagamento indevido, pedimos a restituição ou a compensação dos últimos 5 anos."
+    },
+    {
+      "pergunta": "Ultrapassei o limite do MEI. E agora?",
+      "resposta": "Se o excesso foi de até 20%, o desenquadramento vale a partir do ano seguinte. Acima disso, retroage ao início do ano. É preciso agir rápido para evitar multas e juros."
+    },
+    {
+      "pergunta": "O Simples é sempre o melhor regime?",
+      "resposta": "Não. Dependendo da margem de lucro, da folha e da atividade, o Lucro Presumido pode sair mais barato. Fazemos essa comparação todo início de ano."
+    }
+  ]
+}

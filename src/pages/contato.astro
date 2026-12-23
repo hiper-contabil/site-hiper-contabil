@@ -1,0 +1,18 @@
+---
+import FormularioContato from '@/components/ilhas/FormularioContato';
+import Contato from '@/components/secoes/Contato.astro';
+import HeroSimples from '@/components/secoes/HeroSimples.astro';
+import Chamada from '@/components/ui/Chamada.astro';
+import Site from '@/layouts/Site.astro';
+---
+<Site titulo="Contato" descricao="Fale com a Hiper Contábil: telefone e WhatsApp (27) 3223-5977, Rua Francisco Rubim, 269, Bento Ferreira, Vitória/ES.">
+  <HeroSimples trilha="Contato" titulo="Contato" texto="Fale com a Hiper pelo WhatsApp, por telefone ou por e-mail, ou visite nosso escritório em Bento Ferreira, Vitória." />
+  <section class="secao" style="padding-top:24px"><div class="wrap"><Contato /></div></section>
+  <section class="secao papel"><div class="wrap dividido">
+    <div>
+      <Chamada chamada="Mensagem rápida" titulo="Escreva aqui e envie pelo WhatsApp" />
+      <p class="texto-apoio">Preencha os campos e toque em enviar. A mensagem abre pronta no WhatsApp da Hiper, e você só confirma o envio.</p>
+    </div>
+    <FormularioContato client:load />
+  </div></section>
+</Site>

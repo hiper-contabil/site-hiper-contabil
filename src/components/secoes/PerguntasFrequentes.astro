@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Cabeca from '@/components/ui/Cabeca.astro';
+import Perguntas from '@/components/ui/Perguntas.astro';
+interface Props extends ComponentProps<typeof Perguntas> { titulo: string; class?: string }
+const { titulo, itens, class: classe = 'secao' } = Astro.props;
+---
+<section class={classe}><div class="wrap">
+  <Cabeca chamada="Perguntas frequentes" titulo={titulo} />
+  <Perguntas itens={itens} />
+  <slot />
+</div></section>

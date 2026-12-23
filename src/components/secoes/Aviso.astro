@@ -1,0 +1,7 @@
+---
+// Página curta de aviso (envio recebido, página não encontrada).
+import Hero from './Hero.astro';
+import ArcoIcone from '@/components/ui/ArcoIcone.astro';
+interface Props { titulo: string; texto: string }
+---
+<Hero {...Astro.props}><slot /><ArcoIcone icone="circuloCheck" slot="midia" /></Hero>

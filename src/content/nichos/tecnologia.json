@@ -1,0 +1,80 @@
+{
+  "descricao": "Para desenvolvedores, software houses, startups e prestadores de serviços de TI que querem crescer com a tributação certa desde o início.",
+  "titulo": "Contabilidade para empresas de tecnologia",
+  "texto": "Para desenvolvedores, software houses, startups e prestadores de serviços de TI que querem crescer com a tributação certa desde o início.",
+  "mensagemWhatsApp": "Olá! Tenho uma empresa de tecnologia e quero falar com um especialista da Hiper.",
+  "foto": {
+    "arquivo": "tecnologia.jpg",
+    "alt": "Equipe de tecnologia no computador"
+  },
+  "publico": [
+    "Desenvolvedores PJ",
+    "Software houses",
+    "Startups",
+    "Empresas de SaaS",
+    "Consultorias de TI",
+    "Suporte e infraestrutura",
+    "Agências digitais"
+  ],
+  "servicos": [
+    {
+      "icone": "porcentagem",
+      "titulo": "Fator R e enquadramento",
+      "texto": "Ajustamos pró-labore e folha para buscar o Anexo III do Simples, com alíquotas a partir de 6%."
+    },
+    {
+      "icone": "globo",
+      "titulo": "Exportação de serviços",
+      "texto": "Tratamento fiscal correto para quem fatura para o exterior, com as isenções aplicáveis e o câmbio documentado."
+    },
+    {
+      "icone": "predio",
+      "titulo": "Abertura de empresa",
+      "texto": "CNAE certo, regime ideal e CNPJ pronto para faturar."
+    },
+    {
+      "icone": "pessoas",
+      "titulo": "Contratação de equipe",
+      "texto": "CLT, PJ ou estágio: orientação sobre custos e riscos de cada modelo."
+    },
+    {
+      "icone": "maleta",
+      "titulo": "Sócios e investidores",
+      "texto": "Acordo de sócios, entrada de investidores e investimento-anjo."
+    },
+    {
+      "icone": "grafico",
+      "titulo": "Gestão financeira",
+      "texto": "Indicadores mensais de receita recorrente, margem e caixa."
+    }
+  ],
+  "fatorR": true,
+  "pontosDeAtencao": [
+    {
+      "titulo": "CNAE e anexo corretos",
+      "texto": "Um CNAE mal escolhido pode levar a empresa a pagar pelo Anexo V quando poderia estar no Anexo III."
+    },
+    {
+      "titulo": "Receitas do exterior",
+      "texto": "A exportação de serviços segue regras próprias no Simples e fora dele."
+    },
+    {
+      "titulo": "Contratos de software",
+      "texto": "Licenças, SaaS e desenvolvimento sob encomenda têm tratamentos fiscais diferentes."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Sou desenvolvedor CLT e recebi proposta PJ. Compensa?",
+      "resposta": "Fazemos a conta completa: impostos, contribuição ao INSS, férias, 13º e FGTS que você deixa de receber. Assim você negocia sabendo o valor equivalente."
+    },
+    {
+      "pergunta": "Recebo de clientes no exterior. Como fica?",
+      "resposta": "A exportação de serviços tem benefícios fiscais, mas exige que o resultado do serviço se verifique no exterior e que o câmbio seja documentado. Orientamos a emissão das notas e o enquadramento."
+    },
+    {
+      "pergunta": "O que é o Fator R?",
+      "resposta": "É a relação entre a folha de pagamento, incluindo o pró-labore, e o faturamento dos últimos 12 meses. Quando fica em 28% ou mais, atividades do Anexo V passam a ser tributadas pelo Anexo III, com alíquotas menores."
+    }
+  ]
+}

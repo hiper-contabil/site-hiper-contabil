@@ -1,0 +1,22 @@
+---
+import Chamada from '@/components/ui/Chamada.astro';
+import Foto from '@/components/ui/Foto.astro';
+import Icone from '@/components/ui/Icone.astro';
+import ListaCheck from '@/components/ui/ListaCheck.astro';
+
+const itens = [
+  'Simulação entre pessoa física e empresa, com números reais',
+  'Equiparação hospitalar para clínicas que prestam serviços hospitalares',
+  'Notas fiscais e retenções de convênios e operadoras',
+  'Fator R acompanhado mês a mês no Simples Nacional',
+  'Abertura de clínica com licenças e registro no conselho de classe',
+];
+---
+<section class="secao papel" id="saude"><div class="wrap dividido">
+  <Foto arquivo="saude.jpg" alt="Profissional da saúde atendendo" />
+  <div>
+    <Chamada chamada="Especialistas em saúde" titulo="Quem cuida da saúde dos outros precisa de uma contabilidade que entenda a sua rotina" />
+    <ListaCheck itens={itens} />
+    <a class="btn btn-wa" href="/nichos/saude">Contabilidade para a saúde <Icone nome="setaDireita" /></a>
+  </div>
+</div></section>

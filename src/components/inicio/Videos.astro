@@ -1,0 +1,11 @@
+---
+import VideosDestaque from '@/components/ilhas/videos/VideosDestaque';
+import Cabeca from '@/components/ui/Cabeca.astro';
+import Icone from '@/components/ui/Icone.astro';
+import { externo, redes } from '@/data/contato';
+---
+<section class="secao papel" id="videos"><div class="wrap">
+  <Cabeca chamada="Vídeos" titulo="Conteúdo para você decidir melhor">Os mesmos vídeos que publicamos no Instagram, reunidos aqui por assunto.</Cabeca>
+  <VideosDestaque client:idle />
+  <div class="acoes" style="margin-top:28px"><a class="btn btn-contorno" href="/videos">Ver todos os vídeos</a><a class="btn btn-contorno" href={redes.instagram} {...externo}><Icone nome="instagram" />Instagram</a><a class="btn btn-contorno" href={redes.facebook} {...externo}><Icone nome="facebook" />Facebook</a><a class="btn btn-contorno" href={redes.youtube} {...externo}><Icone nome="youtube" />YouTube</a></div>
+</div></section>

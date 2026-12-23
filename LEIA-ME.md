@@ -1,20 +1,37 @@
 # Site Hiper Contábil
 
-Site + painel + portal de admissão, para **Cloudflare Workers** com banco **D1**.
+Site + painel + portal de admissão, feito com **Astro** e **React** (TypeScript). O resultado é sempre uma pasta de arquivos estáticos, publicada no **Cloudflare**.
+
+As páginas são HTML pronto, montado pelo Astro. O React entra só nas partes que reagem a quem usa: calculadora, simuladores, formulários, galeria de vídeos, painel e portal.
 
 | Pasta | O que é |
 |---|---|
-| `public/` | Única pasta publicada: páginas, estilos, scripts, imagens e modelos |
+| `src/pages/` | Uma página por arquivo: `contato.astro` vira `/contato` |
+| `src/paginas-com-login/` | `/admin` e `/formularios`, que só entram na versão completa |
+| `src/components/` | Partes das páginas. `ilhas/` são os componentes React; `estrutura/` é cabeçalho, rodapé e barra lateral |
+| `src/layouts/` | Molde comum a todas as páginas |
+| `src/content/nichos/` | Textos das páginas de soluções, um JSON por segmento |
+| `src/data/` | Contatos, soluções, ferramentas do menu e modelos, usados no site inteiro |
+| `src/lib/` | Regras e contas, sem tela: fórmulas da calculadora, simulador de IR, ficha de admissão |
+| `src/scripts/` | Scripts pequenos: menu, barra lateral, mapa, busca do blog |
+| `src/styles/` | Estilos |
+| `public/` | Arquivos copiados como estão: imagens, modelos, `_headers` e `_redirects` |
+| `integracoes/` | Ajustes no Astro: política de segurança, páginas com login e API no `npm run dev` |
 | `worker/` | API, blog, sincronização do Instagram |
 | `migrations/` | Estrutura do banco e conteúdo inicial (1 publicação e 88 vídeos) |
-| `scripts/` | Servidor local e testes |
+| `scripts/` | Geração do estático, capas, servidor local e testes |
 | `_backup/` | Site original, antes das mudanças. Não é publicado |
 | `.local/` | Banco e segredos só deste computador. Não publicar nem enviar |
+| `dist/` | Gerada por `npm run build`: a versão completa, com login |
 | `estatico/` | Gerada por `npm run estatico`: o site sem login, pronto para publicar |
 
 ## Usar neste computador
 
-Precisa do Node 24 ou mais novo. Não há nada para instalar.
+Precisa do Node 24 ou mais novo. Na primeira vez, e sempre que o `package.json` mudar, instale as dependências:
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
@@ -22,8 +39,16 @@ npm run dev
 
 Abra http://localhost:8788. O painel fica em `/admin`; no primeiro acesso, use o `CODIGO_INSTALACAO` de `.local/segredos.json`.
 
+As mudanças em `src/` aparecem no navegador na hora. Para montar o site e rodar os testes:
+
 ```bash
 npm test
+```
+
+Para conferir só os tipos do TypeScript:
+
+```bash
+npm run check
 ```
 
 ## Endereços
@@ -34,7 +59,7 @@ npm test
 - `/admin`: painel da equipe (Master e usuários restritos por área)
 - `/privacidade`: política de privacidade
 - `/cnpj-tecnico`: passo a passo do CNPJ Técnico. Fica no menu "Ferramentas", mas não aparece no Google (também abre por `/CNPJtecnico` e variações, em `public/_redirects`). Os prints ficam em `public/assets/img/cnpj-tecnico/`
-- `/emissao-guia-INSS`: passo a passo da guia do INSS, com simulador do salário base. Fica no menu "Ferramentas" e aparece no Google (também abre em minúsculas, por `public/_redirects`). Os prints ficam em `public/assets/img/guia-inss/`. **Todo ano**, com a tabela nova do INSS, atualize `ANO`, `MIN` e `TETO` em `public/assets/js/guia-inss.js` e os valores escritos na página
+- `/emissao-guia-INSS`: passo a passo da guia do INSS, com simulador do salário base. Fica no menu "Ferramentas" e aparece no Google (também abre em minúsculas, por `public/_redirects`). Os prints ficam em `public/assets/img/guia-inss/`. **Todo ano**, com a tabela nova do INSS, atualize `ANO`, `MINIMO` e `TETO` em `src/lib/guia-inss.ts` (a página usa esses valores) e confira os textos dos exemplos
 - `/calculadora-reforma-tributaria`: calculadora para clientes e para quem quer simular sem se identificar. Fica no menu "Ferramentas", mas não aparece no Google
 
 ## Publicar só o site, sem login (versão estática)
@@ -91,16 +116,20 @@ O navegador calcula um identificador a partir do CNPJ e do código do cliente e 
 
 **Versão 3 do JSON (opcional):** o sistema já aceita um JSON em que o servidor reconhece o CNPJ sem saber qual é e, depois de 8 erros, bloqueia aquele CNPJ até o dia seguinte. Só vale quando o programa que cria o JSON passar a gerar `"versao": 3`. Para que essa contagem seja a mesma em todos os servidores do Cloudflare, crie um KV e ligue-o ao projeto com o nome `CALCULADORA_LIMITES`; sem ele, a contagem é aproximada.
 
-**Conta de 2027:** o ISS fica por dentro do preço do serviço, fora da base da CBS e do IBS, e elas ficam fora da base do ISS. As fórmulas estão em `c2027Total` e `c2027Liq`, em `public/assets/js/calculadora-reforma.js`.
+**Conta de 2027:** o ISS fica por dentro do preço do serviço, fora da base da CBS e do IBS, e elas ficam fora da base do ISS. As fórmulas estão em `src/lib/calculadora/contas.ts`.
 
-**Nunca** coloque o JSON em `public/` ou no GitHub, nem divulgue o nome da pasta `dados-calculadora-...`.
+**Nunca** coloque o JSON em `src/`, em `public/` ou no GitHub, nem divulgue o nome da pasta `dados-calculadora-...`.
 
 ### O que dá para mudar à mão no JSON
 
 - `cbs` e `ibs`: as alíquotas. Números com ponto e sem aspas, como `10.4` e `0.1`. Não apague a linha do `ibs`: sem ela, a calculadora entende que `cbs` traz a soma das duas.
-- `grupos`: o nome e a `reducao` de cada ramo, de 0 a 100, sem aspas. Vale só para o cliente identificado: as reduções da simulação sem identificação ficam em `ATIVIDADES`, em `public/assets/js/calculadora-reforma.js`, e nos textos da página.
+- `grupos`: o nome e a `reducao` de cada ramo, de 0 a 100, sem aspas. Vale só para o cliente identificado: as reduções da simulação sem identificação ficam em `ATIVIDADES`, em `src/lib/calculadora/empresa.ts`, e nos textos da página.
 - `gerado_em`: a data, para conferir depois se a versão nova está no ar.
 - `itens`, `sal` e `iteracoes`: **não mexer**. As empresas são cifradas. Para incluir, tirar ou corrigir uma empresa é preciso gerar o JSON de novo no programa que o cria e trocar o arquivo inteiro.
+
+### Mudar textos ou telas
+
+Na pasta `estatico/` (e no zip), o JavaScript sai compilado, em `_astro/`, e não deve ser editado à mão. Mudanças de texto, conta ou tela são feitas em `src/`, e depois a pasta é gerada de novo. O JSON dos clientes continua editável direto na pasta, como explicado a seguir.
 
 ### Trocar os dados sem terminal (só com o navegador)
 
@@ -134,7 +163,11 @@ npx wrangler d1 create hipercontabil
 npx wrangler d1 migrations apply hipercontabil --remote
 ```
 
-4. Publicar:
+4. Montar o site e publicar:
+
+```bash
+npm run build
+```
 
 ```bash
 npx wrangler deploy

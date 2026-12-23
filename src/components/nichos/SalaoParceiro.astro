@@ -1,0 +1,37 @@
+---
+import SimuladorSalao from '@/components/ilhas/SalaoParceiro';
+import BotaoWhatsApp from '@/components/ui/BotaoWhatsApp.astro';
+import Cabeca from '@/components/ui/Cabeca.astro';
+import ListaCheck from '@/components/ui/ListaCheck.astro';
+import Passos from '@/components/ui/Passos.astro';
+
+const passos = [
+  { titulo: 'O cliente paga o serviço ao salão', texto: 'O salão centraliza os pagamentos e recebimentos.' },
+  { titulo: 'O valor é dividido conforme o contrato', texto: 'O salão fica com a sua cota e separa a cota do profissional-parceiro.' },
+  { titulo: 'O salão retém e recolhe os tributos do parceiro', texto: 'Os tributos e contribuições do profissional sobre a cota dele são retidos e recolhidos pelo salão, e o restante é repassado.' },
+];
+const exigencias = [
+  'Contrato de parceria por escrito, com percentuais, prazos de repasse e condições de uso do espaço',
+  'Homologação do contrato pelo sindicato da categoria ou, na falta dele, pelo órgão local do Ministério do Trabalho, com duas testemunhas',
+  'Profissional-parceiro formalizado como MEI, microempresa ou empresa de pequeno porte',
+  'Notas fiscais e repasses registrados corretamente todo mês',
+];
+const entregas = ['Modelo de contrato de parceria', 'Abertura do MEI dos parceiros', 'Apoio na homologação', 'Cálculo mensal de cotas e retenções', 'Notas fiscais do salão e dos parceiros', 'Revisão para evitar vínculo de emprego'];
+---
+<section class="secao sp-sec" id="salao-parceiro"><div class="wrap">
+  <Cabeca chamada="Lei do Salão-Parceiro (Lei 13.352/2016)" titulo="O salão paga imposto só sobre a parte que é dele">Com o contrato de parceria, o valor de cada serviço é dividido entre o salão e o profissional-parceiro. A cota repassada ao profissional não entra na receita bruta do salão, o que reduz o imposto e pode manter o salão em uma faixa menor do Simples Nacional.</Cabeca>
+  <div class="sp-grade">
+    <SimuladorSalao client:idle />
+    <div class="sp-info">
+      <h3>Como funciona</h3>
+      <Passos itens={passos} />
+      <h3 style="margin-top:8px">O que a lei exige</h3>
+      <ListaCheck itens={exigencias} />
+    </div>
+  </div>
+  <div class="sp-hiper">
+    <div><h3>O que a Hiper faz pelo seu salão</h3><p>Do contrato à rotina mensal, cuidamos de toda a implantação do Salão-Parceiro.</p></div>
+    <ul class="publico">{entregas.map(e => <li>{e}</li>)}</ul>
+    <BotaoWhatsApp mensagem="Olá! Quero implantar o Salão-Parceiro no meu salão.">Quero implantar no meu salão</BotaoWhatsApp>
+  </div>
+</div></section>

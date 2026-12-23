@@ -1,0 +1,23 @@
+---
+// Página do site: barra superior, menu, conteúdo, rodapé e barra lateral.
+import type { ComponentProps } from 'astro/types';
+import Base from './Base.astro';
+import BarraLateral from '@/components/estrutura/BarraLateral.astro';
+import BarraSuperior from '@/components/estrutura/BarraSuperior.astro';
+import Cabecalho from '@/components/estrutura/Cabecalho.astro';
+import Rodape from '@/components/estrutura/Rodape.astro';
+import VoltarAoTopo from '@/components/estrutura/VoltarAoTopo.astro';
+type Props = ComponentProps<typeof Base>;
+---
+<Base {...Astro.props}>
+<slot name="head" slot="head" />
+<BarraSuperior />
+<Cabecalho />
+<main id="conteudo">
+<slot />
+</main>
+<Rodape />
+<VoltarAoTopo />
+<BarraLateral />
+<script>import '@/scripts/pagina';</script>
+</Base>

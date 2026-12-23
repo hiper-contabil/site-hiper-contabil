@@ -6,8 +6,8 @@ import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PUB = path.join(RAIZ, 'public');
+export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(RAIZ, 'dist'); // site pronto (npm run build)
 const TIPOS = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', json: 'application/json', xml: 'application/xml', txt: 'text/plain; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', ico: 'image/x-icon' };
 
 // ---- D1 sobre o SQLite do Node
@@ -81,10 +81,10 @@ return {
   },
 };
 }
-export const ASSETS = criarAssets(PUB);
+export const ASSETS = criarAssets(DIST);
 
 // ---- Servidor: as mesmas rotas de run_worker_first do wrangler.jsonc
-const noWorker = p => /^\/(api\/.*|blog|blog\/.*|sitemap\.xml)$/.test(p);
+export const noWorker = p => /^\/(api\/.*|blog|blog\/.*|sitemap\.xml)$/.test(p);
 export function atender(worker, env) {
   return async req => (noWorker(new URL(req.url).pathname) ? worker.fetch(req, env, { waitUntil() {} }) : ASSETS.fetch(req));
 }

@@ -4,54 +4,48 @@
 // Os dados da calculadora vêm de .local/reforma-clientes.json.
 // npm run estatico:zip — gera e cria site-hiper-estatico.zip
 // npm run estatico:ver — gera e abre a versão estática em http://localhost:8789
-import { cpSync, rmSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker from '../worker/index.js';
 import calculadora, { defeito } from '../worker/calculadora.js';
-import { abrirBanco, ASSETS, criarAssets, servir } from './local.mjs';
+import { abrirBanco, criarAssets, RAIZ, servir } from './local.mjs';
 
-const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PUB = path.join(RAIZ, 'public');
-
-// páginas e scripts que só existem com login
-const FORA = ['admin.html', 'formularios.html', 'assets/css/app.css', 'assets/js/painel.mjs', 'assets/js/portal.mjs', 'assets/js/ficha.mjs', 'assets/js/ficha-esquema.mjs', 'assets/js/comum.mjs'];
-const DADOS = '/assets/dados/conteudo.json';
+const DADOS = 'assets/dados/conteudo.json'; // o mesmo endereço de src/lib/versao.ts
 
 // a calculadora precisa de servidor: só /api/* e a pasta dos dados (que ele recusa) passam por ele
 const rotas = pastaDados => ({ version: 1, include: ['/api/*', `/${pastaDados}/*`], exclude: [] });
 
-// troca exatamente o que se espera encontrar; se o HTML mudar, avisa em vez de gerar errado
-function trocar(texto, de, para, arquivo, minimo = 1) {
-  const n = texto.split(de).length - 1;
-  if (n < minimo) throw new Error(`${arquivo}: não encontrei ${JSON.stringify(de.slice(0, 60))}`);
+// troca exatamente o que se espera encontrar; se o texto mudar, avisa em vez de gerar errado
+function trocar(texto, de, para, arquivo) {
+  if (texto.split(de).length !== 2) throw new Error(`${arquivo}: esperava encontrar uma vez ${JSON.stringify(de.slice(0, 60))}`);
   return texto.split(de).join(para);
 }
 
-function semLogin(html, arquivo) {
-  html = html.replace(/<a class="faixa-ficha" href="\/formularios">[\s\S]*?<\/a>(?=\s*<div class="docs")/, '');
-  html = trocar(html, '<li><a href="/formularios">Ficha de admissão online</a></li>', '<li><a href="/modelos">Ficha de admissão (modelo)</a></li>', arquivo);
-  html = trocar(html, '<a class="so-mobile" href="/formularios">Ficha de admissão online</a>', '<a class="so-mobile" href="/modelos">Ficha de admissão</a>', arquivo);
-  html = trocar(html, '<a href="/formularios"><svg', '<a href="/modelos"><svg', arquivo);
-  html = trocar(html, '<a href="/admin" rel="nofollow">Área restrita</a>', '', arquivo);
-  if (/href="\/(formularios|admin)\b/.test(html)) throw new Error(`${arquivo}: ainda há link para página com login`);
-  return html;
+// páginas da versão sem login, montadas pelo Astro
+export function montarPaginas(destino) {
+  const astro = path.join(RAIZ, 'node_modules/astro/bin/astro.mjs');
+  if (!existsSync(astro)) throw new Error('Faltam as dependências do projeto. Rode "npm install" uma vez e tente de novo.');
+  const r = spawnSync(process.execPath, [astro, 'build', '--outDir', destino], {
+    cwd: RAIZ, encoding: 'utf8', env: { ...process.env, PUBLIC_VERSAO: 'estatica', ASTRO_TELEMETRY_DISABLED: '1' },
+  });
+  if (r.status !== 0) throw new Error(`O Astro não conseguiu montar as páginas.\n${r.stdout || ''}${r.stderr || r.error?.message || ''}`);
 }
 
-const htmls = pasta => readdirSync(pasta, { recursive: true }).map(f => f.replace(/\\/g, '/')).filter(f => f.endsWith('.html'));
-
 export async function gerar({ saida = path.join(RAIZ, 'estatico'), banco = path.join(RAIZ, '.local', 'banco.sqlite'), clientes = path.join(RAIZ, '.local', 'reforma-clientes.json') } = {}) {
-  // confere antes de apagar a pasta anterior
+  // confere os dados e monta tudo à parte; a pasta anterior só sai quando o novo site está pronto
   if (!existsSync(clientes)) throw new Error(`Faltam os dados da calculadora: ${clientes}`);
   let pacote; try { pacote = JSON.parse(readFileSync(clientes, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { throw new Error(`${clientes}: ${e.message}`); }
   if (defeito(pacote)) throw new Error(`${clientes}: ${defeito(pacote)}`);
   if (banco !== ':memory:') mkdirSync(path.dirname(banco), { recursive: true });
+  mkdirSync(path.join(RAIZ, '.astro'), { recursive: true });
+  const montagem = mkdtempSync(path.join(RAIZ, '.astro', 'estatico-'));
   const DB = abrirBanco(banco);
   try {
-    rmSync(saida, { recursive: true, force: true });
-    cpSync(PUB, saida, { recursive: true, filter: f => !FORA.includes(path.relative(PUB, f).replace(/\\/g, '/')) });
+    montarPaginas(montagem);
+    const ASSETS = criarAssets(montagem);
     const pedir = async caminho => {
       const r = await worker.fetch(new Request('http://localhost' + caminho), { DB, ASSETS }, { waitUntil() {} });
       if (!r.ok) throw new Error(`${caminho}: ${r.status}`);
@@ -69,43 +63,37 @@ export async function gerar({ saida = path.join(RAIZ, 'estatico'), banco = path.
       const r = await worker.fetch(new Request('http://localhost/api/capa/' + m[1]), { DB, ASSETS }, { waitUntil() {} });
       if (!r.ok) continue;
       const nome = `${m[1]}.${{ 'image/png': 'png', 'image/webp': 'webp' }[r.headers.get('content-type')] || 'jpg'}`;
-      mkdirSync(path.join(saida, 'assets/img/capas'), { recursive: true });
-      writeFileSync(path.join(saida, 'assets/img/capas', nome), Buffer.from(await r.arrayBuffer()));
+      mkdirSync(path.join(montagem, 'assets/img/capas'), { recursive: true });
+      writeFileSync(path.join(montagem, 'assets/img/capas', nome), Buffer.from(await r.arrayBuffer()));
       v.capa = '/assets/img/capas/' + nome;
       capas++;
     }
-    mkdirSync(path.join(saida, path.dirname(DADOS)), { recursive: true });
-    writeFileSync(path.join(saida, DADOS), JSON.stringify(dados));
-    const cj = path.join(saida, 'assets/js/conteudo.js');
-    writeFileSync(cj, trocar(readFileSync(cj, 'utf8'), 'window.HIPER_API = "/api/conteudo";', `window.HIPER_API = "${DADOS}";`, 'conteudo.js'));
+    mkdirSync(path.join(montagem, path.dirname(DADOS)), { recursive: true });
+    writeFileSync(path.join(montagem, DADOS), JSON.stringify(dados));
 
     // blog: lista, cada publicação e mapa do site, já montados
-    writeFileSync(path.join(saida, 'blog.html'), await pedir('/blog'));
+    writeFileSync(path.join(montagem, 'blog.html'), await pedir('/blog'));
     const posts = (await DB.prepare("SELECT slug FROM posts WHERE status='publicado'").all()).results;
-    mkdirSync(path.join(saida, 'blog'), { recursive: true });
-    for (const { slug } of posts) writeFileSync(path.join(saida, 'blog', slug + '.html'), await pedir('/blog/' + slug));
-    const mapa = await pedir('/sitemap.xml');
-    if (!mapa.includes('/formularios</loc>')) throw new Error('sitemap.xml: não encontrei /formularios');
-    writeFileSync(path.join(saida, 'sitemap.xml'), mapa.replace(/[ \t]*<url><loc>[^<]*\/formularios<\/loc><\/url>\r?\n/, ''));
+    mkdirSync(path.join(montagem, 'blog'), { recursive: true });
+    for (const { slug } of posts) writeFileSync(path.join(montagem, 'blog', slug + '.html'), await pedir('/blog/' + slug));
+    writeFileSync(path.join(montagem, 'sitemap.xml'), await pedir('/sitemap.xml'));
 
-    // links e endereços das páginas com login
-    for (const f of htmls(saida)) {
-      const p = path.join(saida, f);
-      writeFileSync(p, semLogin(readFileSync(p, 'utf8'), f));
-    }
-    const rd = path.join(saida, '_redirects');
+    // endereços das páginas com login
+    const rd = path.join(montagem, '_redirects');
     writeFileSync(rd, trocar(readFileSync(rd, 'utf8'), '/admissao /formularios 302', '/admissao /modelos 302\n/formularios /modelos 302\n/admin / 302', '_redirects'));
 
     // calculadora: a consulta vira a função do Pages, e o JSON vai em uma pasta de nome secreto
     const pastaDados = 'dados-calculadora-' + randomBytes(16).toString('hex');
-    mkdirSync(path.join(saida, pastaDados));
-    cpSync(clientes, path.join(saida, pastaDados, 'reforma-clientes.json'));
-    writeFileSync(path.join(saida, '_worker.js'), trocar(readFileSync(path.join(RAIZ, 'worker', 'calculadora.js'), 'utf8'), "'/dados-calculadora/reforma-clientes.json'", `'/${pastaDados}/reforma-clientes.json'`, 'calculadora.js'));
-    writeFileSync(path.join(saida, '_routes.json'), JSON.stringify(rotas(pastaDados)));
-    writeFileSync(path.join(saida, '.assetsignore'), '_worker.js\n_routes.json\n'); // só para wrangler.estatico.jsonc
+    mkdirSync(path.join(montagem, pastaDados));
+    cpSync(clientes, path.join(montagem, pastaDados, 'reforma-clientes.json'));
+    writeFileSync(path.join(montagem, '_worker.js'), trocar(readFileSync(path.join(RAIZ, 'worker', 'calculadora.js'), 'utf8'), "'/dados-calculadora/reforma-clientes.json'", `'/${pastaDados}/reforma-clientes.json'`, 'calculadora.js'));
+    writeFileSync(path.join(montagem, '_routes.json'), JSON.stringify(rotas(pastaDados)));
+    writeFileSync(path.join(montagem, '.assetsignore'), '_worker.js\n_routes.json\n'); // só para wrangler.estatico.jsonc
 
+    rmSync(saida, { recursive: true, force: true });
+    cpSync(montagem, saida, { recursive: true });
     return { empresas: Object.keys(pacote.itens).length, gerado: pacote.gerado_em, pastaDados, videos: dados.videos.length, capas, destaques: dados.videos.filter(v => v.destaque).length, posts: posts.length, saida };
-  } finally { DB.fechar(); }
+  } finally { DB.fechar(); rmSync(montagem, { recursive: true, force: true }); }
 }
 
 // O tar do Windows grava os caminhos com "/"; o Compress-Archive usa "\\" e pode quebrar as pastas no Cloudflare.

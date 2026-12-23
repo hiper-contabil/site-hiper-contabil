@@ -1,0 +1,63 @@
+---
+import Contato from '@/components/secoes/SecaoContato.astro';
+import Hero from '@/components/secoes/Hero.astro';
+import Retrato from '@/components/secoes/Retrato.astro';
+import BotaoWhatsApp from '@/components/ui/BotaoWhatsApp.astro';
+import Cabeca from '@/components/ui/Cabeca.astro';
+import Cartao from '@/components/ui/Cartao.astro';
+import Chamada from '@/components/ui/Chamada.astro';
+import Foto from '@/components/ui/Foto.astro';
+import Icone from '@/components/ui/Icone.astro';
+import Passos from '@/components/ui/Passos.astro';
+import { externo, PORTAL_CLIENTE } from '@/data/contato';
+import Site from '@/layouts/Site.astro';
+
+const valores = ['Organização', 'Comprometimento', 'Antecipação às necessidades', 'Assessoria contínua', 'Ética empresarial'];
+const etapas = [
+  { titulo: 'Diagnóstico', texto: 'Entendemos o seu negócio, o regime tributário e as pendências.' },
+  { titulo: 'Plano', texto: 'Apresentamos a proposta e o melhor enquadramento para a sua realidade.' },
+  { titulo: 'Rotina', texto: 'Assumimos a contabilidade, o fiscal e o pessoal, com tudo no portal do cliente.' },
+  { titulo: 'Acompanhamento', texto: 'Relatórios e conversas periódicas para decisões com segurança.' },
+];
+---
+<Site titulo="A Hiper" descricao="Conheça a Hiper Contábil: mais de 20 anos de contabilidade e assessoria em Vitória/ES, com equipe em qualificação contínua.">
+  <Hero trilha={['A Hiper']} titulo="Mais de 20 anos cuidando da contabilidade de quem cuida das pessoas"
+    texto="A Hiper Contábil é um escritório de contabilidade e assessoria em Vitória/ES, especializado em empresas e profissionais da saúde e em organizações do terceiro setor, com mais de 300 clientes no Espírito Santo e em outros estados.">
+    <BotaoWhatsApp>Fale com a Hiper</BotaoWhatsApp>
+    <Foto slot="midia" arquivo="escritorio.jpg" alt="Equipe da Hiper no escritório" prioridade />
+  </Hero>
+
+  <section class="secao"><div class="wrap">
+    <div class="mvv">
+      <Cartao icone="setaDiagonal" titulo="Missão" texto="Prestar serviços de contabilidade e assessoria empresarial com foco na excelência do atendimento ao cliente." />
+      <Cartao icone="globo" titulo="Visão" texto="Ser referência em contabilidade e assessoria empresarial na Grande Vitória, com destaque na área da saúde." />
+    </div>
+    <Cabeca chamada="Valores" style="margin-top:56px;margin-bottom:20px" />
+    <div class="valores">{valores.map(v => <div><span></span>{v}</div>)}</div>
+  </div></section>
+
+  <section class="secao papel"><div class="wrap dividido">
+    <Retrato />
+    <div>
+      <Chamada chamada="Liderança e equipe" titulo="Gestão próxima, equipe especializada e compromisso com a qualidade" />
+      <p class="texto-apoio compacto">Erley Crevelin Valentim, contador e sócio-proprietário da Hiper, participa ativamente do dia a dia do escritório, definindo estratégias, acompanhando os casos mais complexos e zelando pela qualidade dos serviços prestados. Ao seu lado, o gerente geral coordena as operações e integra os departamentos, enquanto os encarregados orientam suas equipes, acompanham os processos e garantem a eficiência das rotinas.</p>
+      <p class="texto-apoio compacto">Nossa equipe é formada por profissionais que buscam constante aperfeiçoamento, participando de cursos, treinamentos, eventos e atualizações técnicas. Essa atuação conjunta entre direção, gerência, encarregados e colaboradores fortalece nosso compromisso com um atendimento especializado, próximo e de qualidade, sempre alinhado às necessidades dos nossos clientes e às constantes mudanças da legislação.</p>
+    </div>
+  </div></section>
+
+  <section class="secao"><div class="wrap">
+    <Cabeca chamada="Como trabalhamos" titulo="Um processo claro, do primeiro contato à rotina" />
+    <Passos itens={etapas} style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));display:grid;gap:22px" />
+  </div></section>
+
+  <section class="secao menta"><div class="wrap dividido">
+    <div>
+      <Chamada chamada="Portal do cliente" titulo="Seus documentos e relatórios em um só lugar" />
+      <p class="texto-apoio">Clientes da Hiper acessam guias, documentos e relatórios pelo portal Nibo, de qualquer lugar.</p>
+      <div class="acoes" style="margin-top:22px"><a class="btn btn-contorno" href={PORTAL_CLIENTE} {...externo}><Icone nome="cadeado" />Acessar o Portal do Cliente</a></div>
+    </div>
+    <Foto arquivo="atendimento.jpg" alt="Atendimento ao cliente" />
+  </div></section>
+
+  <Contato />
+</Site>

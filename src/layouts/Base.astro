@@ -1,0 +1,52 @@
+---
+// Esqueleto de todas as páginas: <head>, fontes, ícones e estilos.
+import geral from '@/styles/geral.css?url';
+import { SITE } from '@/data/contato';
+
+interface Props {
+  /** Sem o " | Hiper Contábil", que entra sozinho. */
+  titulo?: string;
+  descricao?: string;
+  /** Endereço da página, ex.: "/contato". Padrão: o da própria página. */
+  caminho?: string;
+  /** Regra para os buscadores, ex.: "noindex". */
+  robots?: string;
+  /** Página interna (painel): sem dados para buscadores nem redes sociais. */
+  interna?: boolean;
+  /** Marca o trecho que o Worker troca ao montar cada publicação do blog (worker/paginas.js). */
+  modelo?: boolean;
+  /** Folha de estilo própria da página, carregada depois da geral (import x from '…css?url'). */
+  estilo?: string;
+  class?: string;
+}
+const { titulo, descricao, robots, interna = false, modelo = false, estilo, class: classe } = Astro.props;
+const caminho = Astro.props.caminho ?? Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
+const tituloCompleto = titulo ? `${titulo} | Hiper Contábil` : 'Hiper Contábil';
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content={`width=device-width, initial-scale=1${interna ? '' : ', viewport-fit=cover'}`}>
+{modelo && <Fragment set:html="<!--META-->" />}<title>{tituloCompleto}</title>
+{!interna && <Fragment>
+<meta name="description" content={descricao}>
+<link rel="canonical" href={SITE + caminho}>
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta property="og:title" content={tituloCompleto}><meta property="og:description" content={descricao}>
+<meta property="og:url" content={SITE + caminho}><meta property="og:image" content={`${SITE}/assets/img/logo-hiper.png`}>
+</Fragment>}{modelo && <Fragment set:html="<!--/META-->" />}
+{robots && <meta name="robots" content={robots}>}
+<meta name="theme-color" content="#006038">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href={geral}>
+{estilo && <link rel="stylesheet" href={estilo}>}
+<slot name="head" />
+</head>
+<body class={classe}>
+<slot />
+</body>
+</html>

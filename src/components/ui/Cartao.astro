@@ -1,0 +1,7 @@
+---
+import Icone from './Icone.astro';
+import type { NomeIcone } from '@/lib/tipos-icone';
+interface Props { icone: NomeIcone; titulo: string; texto: string }
+const { icone, titulo, texto } = Astro.props;
+---
+<div class="cartao"><span class="ico-box"><Icone nome={icone} /></span><h3>{titulo}</h3><p>{texto}</p></div>

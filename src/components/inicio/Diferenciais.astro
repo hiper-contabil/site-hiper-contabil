@@ -1,0 +1,14 @@
+---
+import Icone from '@/components/ui/Icone.astro';
+import type { NomeIcone } from '@/lib/tipos-icone';
+
+const itens: { icone: NomeIcone; titulo: string; texto: string }[] = [
+  { icone: 'fone', titulo: 'Atendimento especializado', texto: 'Equipe que conhece as regras do seu segmento.' },
+  { icone: 'escudo', titulo: 'Segurança e conformidade', texto: 'Obrigações em dia e riscos sob controle.' },
+  { icone: 'grafico', titulo: 'Planejamento tributário', texto: 'O imposto certo, sem pagar a mais.' },
+  { icone: 'globo', titulo: 'Atendimento em todo o Brasil', texto: 'Escritório em Vitória e clientes em outros estados.' },
+];
+---
+<section class="faixa" aria-label="Diferenciais"><div class="wrap">
+  {itens.map(i => <div class="item"><Icone nome={i.icone} /><div><h3>{i.titulo}</h3><p>{i.texto}</p></div></div>)}
+</div></section>
