@@ -139,22 +139,22 @@ No repositório, em Settings > Secrets and variables > Actions > New repository 
 Crie o arquivo `.github/workflows/publicar.yml`:
 
 ```yaml
-name: Publicar site
+name: Deploy site
 
 on:
   push:
     branches: [main]
-  workflow_dispatch: # botão "Run workflow" na aba Actions
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency: # um deploy por vez
-  group: publicar
+concurrency:
+  group: deploy
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -166,16 +166,16 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Instalar dependências
+      - name: Install dependencies
         run: npm ci
 
-      - name: Testar
+      - name: Run tests
         run: npm test
 
-      - name: Montar o site
+      - name: Build site
         run: npm run estatico:ci
 
-      - name: Publicar no Cloudflare
+      - name: Deploy to Cloudflare Pages
         run: npx --yes wrangler@4 pages deploy estatico --project-name hipercontabil --branch main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
